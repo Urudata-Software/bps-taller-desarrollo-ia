@@ -8,7 +8,7 @@ export default function NewProjectPage() {
           Crear proyecto
         </h1>
         <p className="text-muted-foreground">
-          Define nombre y clave unica. La clave se usa para identificar el proyecto en listados.
+          Definí nombre y clave única. La clave se usa para identificar el proyecto en listados.
         </p>
       </div>
       <CreateProjectForm />

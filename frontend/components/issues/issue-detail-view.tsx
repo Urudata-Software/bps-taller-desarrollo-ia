@@ -3,9 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -22,22 +24,24 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
 import { getIssue, updateIssue } from "@/lib/api/issues";
 import { getProject } from "@/lib/api/projects";
 import type { Issue, ProjectDetail } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { PRIORITY_ITEMS, STATUS_ITEMS } from "@/lib/labels";
 import { type EditIssueFormValues, editIssueFormSchema } from "@/lib/validations/issue";
 import { cn } from "@/lib/utils";
-
-const textareaClassName = cn(
-  "min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30",
-);
-
-const selectClassName = cn(
-  "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
-);
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("es-CL", {
@@ -169,13 +173,26 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
       setIssue(refreshed);
       applyIssueToForm(refreshed);
       form.clearErrors();
+      toast.success("Issue guardado");
       router.refresh();
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : "No se pudo guardar el issue.";
       form.setError("root", { message });
+      toast.error(message);
     }
   });
+
+  const assigneeItems = useMemo(
+    () => [
+      { value: "__none__", label: "Sin asignar" },
+      ...(project?.members ?? []).map((m) => ({
+        value: m.userId,
+        label: m.user.displayName ?? m.user.email,
+      })),
+    ],
+    [project?.members],
+  );
 
   if (!token) {
     return (
@@ -183,7 +200,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
         <CardHeader>
           <CardTitle>Issue</CardTitle>
           <CardDescription>
-            Inicia sesión para ver y editar este issue.
+            Inicia sesiÃ³n para ver y editar este issue.
           </CardDescription>
         </CardHeader>
         <CardFooter>
@@ -199,7 +216,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner className="size-5" />
-        Cargando issue…
+        Cargando issueâ¦
       </div>
     );
   }
@@ -249,10 +266,10 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
           Actualizado {formatDateTime(issue.updatedAt)}
           {project ? (
             <>
-              {" · "}
+              {" Â· "}
               Proyecto:{" "}
               <span className="text-foreground">
-                {project.key} — {project.name}
+                {project.key} â {project.name}
               </span>
             </>
           ) : null}
@@ -260,7 +277,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
       </div>
 
       {projectError ? (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+        <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground">
           {projectError} (la asignacion puede estar limitada hasta que cargue el proyecto).
         </div>
       ) : null}
@@ -269,14 +286,14 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
         <CardHeader>
           <CardTitle>Detalle</CardTitle>
           <CardDescription>
-            Creado {formatDateTime(issue.createdAt)} · ID {issue.id}
+            Creado {formatDateTime(issue.createdAt)} Â· ID {issue.id}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="contents">
             <FieldGroup>
               <Field data-invalid={!!form.formState.errors.title}>
-                <FieldLabel htmlFor="edit-issue-title">Titulo</FieldLabel>
+                <FieldLabel htmlFor="edit-issue-title">Título</FieldLabel>
                 <Input
                   id="edit-issue-title"
                   type="text"
@@ -289,12 +306,11 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
               </Field>
 
               <Field data-invalid={!!form.formState.errors.description}>
-                <FieldLabel htmlFor="edit-issue-description">Descripcion</FieldLabel>
-                <textarea
+                <FieldLabel htmlFor="edit-issue-description">Descripción</FieldLabel>
+                <Textarea
                   id="edit-issue-description"
                   rows={4}
                   aria-invalid={!!form.formState.errors.description}
-                  className={textareaClassName}
                   disabled={form.formState.isSubmitting}
                   {...form.register("description")}
                 />
@@ -304,52 +320,109 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={!!form.formState.errors.status}>
                   <FieldLabel htmlFor="edit-issue-status">Estado</FieldLabel>
-                  <select
-                    id="edit-issue-status"
-                    aria-invalid={!!form.formState.errors.status}
-                    className={selectClassName}
-                    disabled={form.formState.isSubmitting}
-                    {...form.register("status")}
-                  >
-                    <option value="TODO">To do</option>
-                    <option value="IN_PROGRESS">In progress</option>
-                    <option value="DONE">Done</option>
-                  </select>
+                  <Controller
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <Select
+                        items={STATUS_ITEMS}
+                        value={field.value}
+                        onValueChange={(value) => {
+                          if (value) field.onChange(value);
+                        }}
+                        disabled={form.formState.isSubmitting}
+                      >
+                        <SelectTrigger
+                          id="edit-issue-status"
+                          className="w-full"
+                          aria-invalid={!!form.formState.errors.status}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {STATUS_ITEMS.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                   <FieldError errors={[form.formState.errors.status]} />
                 </Field>
                 <Field data-invalid={!!form.formState.errors.priority}>
                   <FieldLabel htmlFor="edit-issue-priority">Prioridad</FieldLabel>
-                  <select
-                    id="edit-issue-priority"
-                    aria-invalid={!!form.formState.errors.priority}
-                    className={selectClassName}
-                    disabled={form.formState.isSubmitting}
-                    {...form.register("priority")}
-                  >
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
-                  </select>
+                  <Controller
+                    control={form.control}
+                    name="priority"
+                    render={({ field }) => (
+                      <Select
+                        items={PRIORITY_ITEMS}
+                        value={field.value}
+                        onValueChange={(value) => {
+                          if (value) field.onChange(value);
+                        }}
+                        disabled={form.formState.isSubmitting}
+                      >
+                        <SelectTrigger
+                          id="edit-issue-priority"
+                          className="w-full"
+                          aria-invalid={!!form.formState.errors.priority}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {PRIORITY_ITEMS.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                   <FieldError errors={[form.formState.errors.priority]} />
                 </Field>
               </div>
 
               <Field data-invalid={!!form.formState.errors.assigneeId}>
                 <FieldLabel htmlFor="edit-issue-assignee">Asignado a</FieldLabel>
-                <select
-                  id="edit-issue-assignee"
-                  aria-invalid={!!form.formState.errors.assigneeId}
-                  className={selectClassName}
-                  disabled={form.formState.isSubmitting}
-                  {...form.register("assigneeId")}
-                >
-                  <option value="">Sin asignar</option>
-                  {(project?.members ?? []).map((m) => (
-                    <option key={m.userId} value={m.userId}>
-                      {m.user.displayName ?? m.user.email}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={form.control}
+                  name="assigneeId"
+                  render={({ field }) => (
+                    <Select
+                      items={assigneeItems}
+                      value={field.value ? field.value : "__none__"}
+                      onValueChange={(value) =>
+                        field.onChange(value === "__none__" || value === null ? "" : value)
+                      }
+                      disabled={form.formState.isSubmitting}
+                    >
+                      <SelectTrigger
+                        id="edit-issue-assignee"
+                        className="w-full"
+                        aria-invalid={!!form.formState.errors.assigneeId}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {assigneeItems.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 <FieldError errors={[form.formState.errors.assigneeId]} />
               </Field>
 
@@ -362,18 +435,16 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
                   {form.formState.isSubmitting ? (
                     <>
                       <Spinner data-icon="inline-start" className="size-4" />
-                      Guardando…
+                      Guardandoâ¦
                     </>
                   ) : (
                     "Guardar cambios"
                   )}
                 </Button>
-                <Link
+                <DiscardChangesDialog
                   href="/dashboard/issues"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Cancelar
-                </Link>
+                  dirty={form.formState.isDirty}
+                />
               </div>
             </FieldGroup>
           </form>

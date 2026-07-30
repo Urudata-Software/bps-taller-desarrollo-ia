@@ -16,7 +16,7 @@ export default async function DashboardProjectsPage({
           Listado de proyectos
         </h1>
         <p className="text-muted-foreground">
-          Gestion de proyectos: crear, ver y editar (edicion solo si sos dueno).
+          Gestión de proyectos: crear, ver y editar (edición solo si sos dueño).
         </p>
       </div>
       <ProjectsListView key={listKey} initialQuery={q} />

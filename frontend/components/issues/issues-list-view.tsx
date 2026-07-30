@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { IssuesListSkeleton } from "@/components/issues/issues-list-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -15,6 +17,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
@@ -29,30 +39,21 @@ import { listAllIssues, updateIssue } from "@/lib/api/issues";
 import { listProjects } from "@/lib/api/projects";
 import type { Issue, IssuePriority, IssueStatus, PaginatedResponse, Project } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
+import {
+  PRIORITY_FILTER_ITEMS,
+  PRIORITY_LABELS,
+  STATUS_FILTER_ITEMS,
+  STATUS_ITEMS,
+} from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
-const STATUS_FILTER_OPTIONS: Array<{ value: IssueStatus | "all"; label: string }> = [
-  { value: "all", label: "Todos" },
-  { value: "TODO", label: "To do" },
-  { value: "IN_PROGRESS", label: "In progress" },
-  { value: "DONE", label: "Done" },
-];
-
-const ROW_STATUS_OPTIONS: Array<{ value: IssueStatus; label: string }> = [
-  { value: "TODO", label: "To do" },
-  { value: "IN_PROGRESS", label: "In progress" },
-  { value: "DONE", label: "Done" },
-];
-
-const PRIORITY_OPTIONS: Array<{ value: IssuePriority | "all"; label: string }> = [
-  { value: "all", label: "Cualquier prioridad" },
-  { value: "LOW", label: "Low" },
-  { value: "MEDIUM", label: "Medium" },
-  { value: "HIGH", label: "High" },
-];
-
-const selectClass =
-  "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm disabled:opacity-50";
+function priorityBadgeVariant(
+  priority: IssuePriority,
+): "secondary" | "default" | "warning" {
+  if (priority === "HIGH") return "warning";
+  if (priority === "MEDIUM") return "default";
+  return "secondary";
+}
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("es-CL", {
@@ -88,7 +89,7 @@ export function IssuesListView({
   const [draftPriority, setDraftPriority] = useState<IssuePriority | "all">(initialPriority);
   const [draftProjectId, setDraftProjectId] = useState<string | "all">(initialProject);
 
-  const [applied, setApplied] = useState(() => ({
+  const [applied] = useState(() => ({
     q: initialQuery.trim(),
     status: initialStatus,
     priority: initialPriority,
@@ -104,6 +105,14 @@ export function IssuesListView({
   const [updatingIssueId, setUpdatingIssueId] = useState<string | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const skipFullLoadingRef = useRef(false);
+
+  const projectItems = [
+    { value: "all", label: "Todos los proyectos" },
+    ...projects.map((p) => ({
+      value: p.id,
+      label: `${p.key} â ${p.name}`,
+    })),
+  ];
 
   useEffect(() => {
     if (!token) return;
@@ -192,10 +201,12 @@ export function IssuesListView({
       await updateIssue({ issueId: issue.id, token, body: { status: next } });
       skipFullLoadingRef.current = true;
       setDataVersion((v) => v + 1);
+      toast.success("Estado actualizado");
     } catch (err) {
-      setStatusError(
-        err instanceof ApiError ? err.message : "No se pudo actualizar el estado.",
-      );
+      const message =
+        err instanceof ApiError ? err.message : "No se pudo actualizar el estado.";
+      setStatusError(message);
+      toast.error(message);
     } finally {
       setUpdatingIssueId(null);
     }
@@ -212,7 +223,7 @@ export function IssuesListView({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="border-b pb-4">
         <CardTitle>Issues</CardTitle>
         <CardDescription>
           Busca, filtra y revisa el estado de los issues
@@ -227,65 +238,84 @@ export function IssuesListView({
           </Link>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap">
-          <select
+      <CardContent className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+          <Select
+            items={projectItems}
             value={draftProjectId}
-            onChange={(event) =>
-              setDraftProjectId(
-                event.target.value === "all" ? "all" : event.target.value,
-              )
+            onValueChange={(value) =>
+              setDraftProjectId(value === null || value === "all" ? "all" : value)
             }
-            className={cn(selectClass, "min-w-[10rem] md:max-w-[14rem]")}
-            aria-label="Filtrar por proyecto"
           >
-            <option value="all">Todos los proyectos</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.key} — {p.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="min-w-[10rem] md:max-w-[14rem]" aria-label="Filtrar por proyecto">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {projectItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
           <Input
             className="min-w-0 flex-1 md:min-w-[12rem]"
             value={draftQ}
             onChange={(event) => setDraftQ(event.target.value)}
-            placeholder="Buscar por titulo o descripcion"
+            placeholder="Buscar por Título o Descripción"
             aria-label="Buscar issues"
           />
-          <select
+          <Select
+            items={[...STATUS_FILTER_ITEMS]}
             value={draftStatus}
-            onChange={(event) => setDraftStatus(event.target.value as IssueStatus | "all")}
-            className={selectClass}
-            aria-label="Filtrar por estado"
+            onValueChange={(value) => {
+              if (value === null) return;
+              setDraftStatus(value as IssueStatus | "all");
+            }}
           >
-            {STATUS_FILTER_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <select
+            <SelectTrigger className="w-full md:w-auto" aria-label="Filtrar por estado">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {STATUS_FILTER_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Select
+            items={[...PRIORITY_FILTER_ITEMS]}
             value={draftPriority}
-            onChange={(event) =>
-              setDraftPriority(event.target.value as IssuePriority | "all")
-            }
-            className={selectClass}
-            aria-label="Filtrar por prioridad"
+            onValueChange={(value) => {
+              if (value === null) return;
+              setDraftPriority(value as IssuePriority | "all");
+            }}
           >
-            {PRIORITY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full md:w-auto" aria-label="Filtrar por prioridad">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {PRIORITY_FILTER_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
           <Button type="button" onClick={applyFilters} className="shrink-0">
             Aplicar
           </Button>
         </div>
 
         {error ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
             <p>{error}</p>
             <Button
               type="button"
@@ -300,13 +330,13 @@ export function IssuesListView({
         ) : null}
 
         {statusError ? (
-          <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
             {statusError}
           </div>
         ) : null}
 
         {!error && (!data || data.items.length === 0) ? (
-          <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+          <div className="rounded-lg border border-dashed border-border bg-muted/30 p-6 text-sm text-muted-foreground">
             No hay issues para los filtros seleccionados.
           </div>
         ) : null}
@@ -316,13 +346,13 @@ export function IssuesListView({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Titulo</TableHead>
+                  <TableHead>Título</TableHead>
                   <TableHead>Proyecto</TableHead>
                   <TableHead>Estado</TableHead>
                   <TableHead>Prioridad</TableHead>
                   <TableHead>Actualizado</TableHead>
                   <TableHead>Asignado a</TableHead>
-                  <TableHead className="text-right">Accion</TableHead>
+                  <TableHead className="text-right">Acción</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -336,28 +366,44 @@ export function IssuesListView({
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <select
+                        <Select
+                          items={[...STATUS_ITEMS]}
                           value={issue.status}
                           disabled={updatingIssueId === issue.id}
-                          onChange={(event) =>
-                            handleStatusChange(issue, event.target.value as IssueStatus)
-                          }
-                          className={cn(selectClass, "min-w-[9.5rem]")}
-                          aria-label={`Estado de ${issue.title}`}
+                          onValueChange={(value) => {
+                            if (value === null) return;
+                            void handleStatusChange(issue, value as IssueStatus);
+                          }}
                         >
-                          {ROW_STATUS_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
+                          <SelectTrigger
+                            className="min-w-[9.5rem]"
+                            aria-label={`Estado de ${issue.title}`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              {STATUS_ITEMS.map((item) => (
+                                <SelectItem key={item.value} value={item.value}>
+                                  {item.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
                         {updatingIssueId === issue.id ? (
                           <Spinner className="size-4 shrink-0 text-muted-foreground" />
                         ) : null}
                       </div>
                     </TableCell>
-                    <TableCell>{issue.priority}</TableCell>
-                    <TableCell>{formatDate(issue.updatedAt)}</TableCell>
+                    <TableCell>
+                      <Badge variant={priorityBadgeVariant(issue.priority)}>
+                        {PRIORITY_LABELS[issue.priority]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(issue.updatedAt)}
+                    </TableCell>
                     <TableCell>
                       {issue.assignee?.displayName ?? issue.assignee?.email ?? "Sin asignar"}
                     </TableCell>

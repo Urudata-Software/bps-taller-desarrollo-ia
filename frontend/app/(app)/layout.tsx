@@ -26,7 +26,7 @@ export default function AppGroupLayout({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8">
         <Spinner className="size-8" />
-        <p className="text-sm text-muted-foreground">Loading session…</p>
+        <p className="text-sm text-muted-foreground">Cargando sesión…</p>
       </div>
     );
   }

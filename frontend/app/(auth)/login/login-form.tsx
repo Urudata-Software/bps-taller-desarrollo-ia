@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -47,21 +48,23 @@ export function LoginForm() {
     setServerError(null);
     try {
       await login(data.email.trim());
+      toast.success("Sesión iniciada");
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : "Something went wrong";
+        err instanceof ApiError ? err.message : "Ocurrió un error";
       setServerError(message);
+      toast.error(message);
     }
   });
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Sign in</CardTitle>
+    <Card className="w-full shadow-sm">
+      <CardHeader className="gap-2">
+        <CardTitle className="text-xl">Iniciar sesión</CardTitle>
         <CardDescription>
-          Use your registered email to access your account.
+          Usá el email con el que te registraste para acceder.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -89,10 +92,10 @@ export function LoginForm() {
               {form.formState.isSubmitting ? (
                 <>
                   <Spinner data-icon="inline-start" />
-                  Signing in…
+                  Iniciando sesión…
                 </>
               ) : (
-                "Sign in"
+                "Iniciar sesión"
               )}
             </Button>
           </FieldGroup>
@@ -100,19 +103,19 @@ export function LoginForm() {
       </CardContent>
       <CardFooter className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
         <p>
-          No account?{" "}
+          ¿No tenés cuenta?{" "}
           <Link
             href="/register"
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
-            Register
+            Registrarse
           </Link>
         </p>
         <Link
           href="/"
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Back to home
+          Volver al inicio
         </Link>
       </CardFooter>
     </Card>

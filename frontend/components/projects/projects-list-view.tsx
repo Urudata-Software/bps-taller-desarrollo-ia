@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { ProjectsListSkeleton } from "@/components/projects/projects-list-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -38,10 +39,10 @@ function formatDate(value: string) {
 }
 
 function truncate(text: string | null, max: number) {
-  if (!text) return "—";
+  if (!text) return "â";
   const t = text.trim();
   if (t.length <= max) return t;
-  return `${t.slice(0, max - 1)}…`;
+  return `${t.slice(0, max - 1)}â¦`;
 }
 
 export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string }) {
@@ -115,10 +116,10 @@ export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string 
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="border-b pb-4">
         <CardTitle>Proyectos</CardTitle>
         <CardDescription>
-          Busca por nombre, clave o descripcion. Los datos se filtran en el cliente.
+          Busca por nombre, clave o Descripción. Los datos se filtran en el cliente.
         </CardDescription>
         <CardAction className="flex flex-wrap justify-end gap-2">
           <Link
@@ -129,13 +130,13 @@ export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string 
           </Link>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <CardContent className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <Input
             className="min-w-0 flex-1 sm:min-w-[12rem]"
             value={draftQ}
             onChange={(event) => setDraftQ(event.target.value)}
-            placeholder="Buscar por nombre, clave o descripcion"
+            placeholder="Buscar por nombre, clave o Descripción"
             aria-label="Buscar proyectos"
           />
           <Button type="button" onClick={applyFilters} className="shrink-0">
@@ -144,7 +145,7 @@ export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string 
         </div>
 
         {error ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
             <p>{error}</p>
             <Button
               type="button"
@@ -159,10 +160,10 @@ export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string 
         ) : null}
 
         {!error && filtered.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+          <div className="rounded-lg border border-dashed border-border bg-muted/30 p-6 text-sm text-muted-foreground">
             {projects.length === 0
-              ? "No tenes proyectos todavia. Crea uno con el boton de arriba."
-              : "No hay proyectos que coincidan con la busqueda."}
+              ? "No tenes proyectos todavía. Crea uno con el botón de arriba."
+              : "No hay proyectos que coincidan con la búsqueda."}
           </div>
         ) : null}
 
@@ -173,20 +174,26 @@ export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string 
                 <TableRow>
                   <TableHead>Nombre</TableHead>
                   <TableHead>Clave</TableHead>
-                  <TableHead>Descripcion</TableHead>
+                  <TableHead>Descripción</TableHead>
                   <TableHead>Actualizado</TableHead>
-                  <TableHead className="text-right">Accion</TableHead>
+                  <TableHead className="text-right">Acción</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((project) => (
                   <TableRow key={project.id}>
                     <TableCell className="font-medium">{project.name}</TableCell>
-                    <TableCell className="font-mono text-sm">{project.key}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="font-mono">
+                        {project.key}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="max-w-[14rem] text-muted-foreground">
                       {truncate(project.description, 80)}
                     </TableCell>
-                    <TableCell>{formatDate(project.updatedAt)}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(project.updatedAt)}
+                    </TableCell>
                     <TableCell className="text-right">
                       <Link
                         href={`/dashboard/projects/${project.id}`}

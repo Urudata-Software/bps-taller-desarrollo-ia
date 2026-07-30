@@ -4,8 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -21,25 +23,27 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
 import { createIssue } from "@/lib/api/issues";
 import { listProjects } from "@/lib/api/projects";
 import type { CreateIssueInput, IssuePriority, IssueStatus, Project } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { PRIORITY_ITEMS, STATUS_ITEMS, STATUS_LABELS, PRIORITY_LABELS } from "@/lib/labels";
 import {
   type CreateIssueFormValues,
   createIssueFormSchema,
 } from "@/lib/validations/issue";
 import { cn } from "@/lib/utils";
-
-const textareaClassName = cn(
-  "min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30",
-);
-
-const selectClassName = cn(
-  "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
-);
 
 export function CreateIssueForm() {
   const router = useRouter();
@@ -58,6 +62,11 @@ export function CreateIssueForm() {
       priority: "",
     },
   });
+
+  const projectItems = projects.map((p) => ({
+    value: p.id,
+    label: `${p.key} â ${p.name}`,
+  }));
 
   useEffect(() => {
     if (!token) {
@@ -103,12 +112,14 @@ export function CreateIssueForm() {
         body,
       });
       form.clearErrors();
+      toast.success("Issue creado");
       router.push("/dashboard/issues");
       router.refresh();
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : "No se pudo crear el issue.";
       form.setError("root", { message });
+      toast.error(message);
     }
   });
 
@@ -125,7 +136,7 @@ export function CreateIssueForm() {
         {projectsLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner className="size-5" />
-            Cargando proyectos…
+            Cargando proyectosâ¦
           </div>
         ) : null}
         {projectsError ? (
@@ -135,7 +146,13 @@ export function CreateIssueForm() {
         {!projectsLoading && !projectsError && projects.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No hay proyectos. Crea un proyecto en el backend o asigna acceso antes de
-            abrir issues.
+            abrir issues.{" "}
+            <Link
+              href="/dashboard/projects/new"
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              Nuevo proyecto
+            </Link>
           </p>
         ) : null}
 
@@ -144,25 +161,40 @@ export function CreateIssueForm() {
             <FieldGroup>
               <Field data-invalid={!!form.formState.errors.projectId}>
                 <FieldLabel htmlFor="issue-project">Proyecto</FieldLabel>
-                <select
-                  id="issue-project"
-                  aria-invalid={!!form.formState.errors.projectId}
-                  className={selectClassName}
-                  disabled={form.formState.isSubmitting}
-                  {...form.register("projectId")}
-                >
-                  <option value="">Selecciona un proyecto</option>
-                  {projects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.key} — {p.name}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={form.control}
+                  name="projectId"
+                  render={({ field }) => (
+                    <Select
+                      items={projectItems}
+                      value={field.value || null}
+                      onValueChange={(value) => field.onChange(value ?? "")}
+                      disabled={form.formState.isSubmitting}
+                    >
+                      <SelectTrigger
+                        id="issue-project"
+                        className="w-full"
+                        aria-invalid={!!form.formState.errors.projectId}
+                      >
+                        <SelectValue placeholder="Selecciona un proyecto" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {projectItems.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 <FieldError errors={[form.formState.errors.projectId]} />
               </Field>
 
               <Field data-invalid={!!form.formState.errors.title}>
-                <FieldLabel htmlFor="issue-title">Titulo</FieldLabel>
+                <FieldLabel htmlFor="issue-title">Título</FieldLabel>
                 <Input
                   id="issue-title"
                   type="text"
@@ -175,12 +207,11 @@ export function CreateIssueForm() {
               </Field>
 
               <Field data-invalid={!!form.formState.errors.description}>
-                <FieldLabel htmlFor="issue-description">Descripcion (opcional)</FieldLabel>
-                <textarea
+                <FieldLabel htmlFor="issue-description">Descripción (opcional)</FieldLabel>
+                <Textarea
                   id="issue-description"
                   rows={4}
                   aria-invalid={!!form.formState.errors.description}
-                  className={textareaClassName}
                   disabled={form.formState.isSubmitting}
                   {...form.register("description")}
                 />
@@ -190,34 +221,68 @@ export function CreateIssueForm() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={!!form.formState.errors.status}>
                   <FieldLabel htmlFor="issue-status">Estado (opcional)</FieldLabel>
-                  <select
-                    id="issue-status"
-                    aria-invalid={!!form.formState.errors.status}
-                    className={selectClassName}
-                    disabled={form.formState.isSubmitting}
-                    {...form.register("status")}
-                  >
-                    <option value="">Predeterminado (To do)</option>
-                    <option value="TODO">To do</option>
-                    <option value="IN_PROGRESS">In progress</option>
-                    <option value="DONE">Done</option>
-                  </select>
+                  <Controller
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <Select
+                        items={STATUS_ITEMS}
+                        value={field.value || null}
+                        onValueChange={(value) => field.onChange(value ?? "")}
+                        disabled={form.formState.isSubmitting}
+                      >
+                        <SelectTrigger
+                          id="issue-status"
+                          className="w-full"
+                          aria-invalid={!!form.formState.errors.status}
+                        >
+                          <SelectValue placeholder={`Predeterminado (${STATUS_LABELS.TODO})`} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {STATUS_ITEMS.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                   <FieldError errors={[form.formState.errors.status]} />
                 </Field>
                 <Field data-invalid={!!form.formState.errors.priority}>
                   <FieldLabel htmlFor="issue-priority">Prioridad (opcional)</FieldLabel>
-                  <select
-                    id="issue-priority"
-                    aria-invalid={!!form.formState.errors.priority}
-                    className={selectClassName}
-                    disabled={form.formState.isSubmitting}
-                    {...form.register("priority")}
-                  >
-                    <option value="">Predeterminado (Medium)</option>
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
-                  </select>
+                  <Controller
+                    control={form.control}
+                    name="priority"
+                    render={({ field }) => (
+                      <Select
+                        items={PRIORITY_ITEMS}
+                        value={field.value || null}
+                        onValueChange={(value) => field.onChange(value ?? "")}
+                        disabled={form.formState.isSubmitting}
+                      >
+                        <SelectTrigger
+                          id="issue-priority"
+                          className="w-full"
+                          aria-invalid={!!form.formState.errors.priority}
+                        >
+                          <SelectValue placeholder={`Predeterminado (${PRIORITY_LABELS.MEDIUM})`} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {PRIORITY_ITEMS.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                   <FieldError errors={[form.formState.errors.priority]} />
                 </Field>
               </div>
@@ -231,21 +296,30 @@ export function CreateIssueForm() {
                   {form.formState.isSubmitting ? (
                     <>
                       <Spinner data-icon="inline-start" className="size-4" />
-                      Creando…
+                      Creandoâ¦
                     </>
                   ) : (
                     "Crear issue"
                   )}
                 </Button>
-                <Link
+                <DiscardChangesDialog
                   href="/dashboard/issues"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Cancelar
-                </Link>
+                  dirty={form.formState.isDirty}
+                />
               </div>
             </FieldGroup>
           </form>
+        ) : null}
+
+        {!projectsLoading && projects.length === 0 && !projectsError ? (
+          <div className="mt-4">
+            <Link
+              href="/dashboard/issues"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Cancelar
+            </Link>
+          </div>
         ) : null}
       </CardContent>
     </Card>

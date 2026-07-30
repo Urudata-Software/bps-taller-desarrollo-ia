@@ -8,7 +8,7 @@ export default function NewIssuePage() {
           Crear issue
         </h1>
         <p className="text-muted-foreground">
-          Los issues se asocian a un proyecto. Elige proyecto y titulo como minimo.
+          Los issues se asocian a un proyecto. Elegí proyecto y título como mínimo.
         </p>
       </div>
       <CreateIssueForm />

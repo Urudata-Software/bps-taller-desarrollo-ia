@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +26,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
 import { getProject, updateProject } from "@/lib/api/projects";
 import type { ProjectDetail } from "@/lib/api/types";
@@ -32,10 +36,6 @@ import {
   editProjectFormSchema,
 } from "@/lib/validations/project";
 import { cn } from "@/lib/utils";
-
-const textareaClassName = cn(
-  "min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30",
-);
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("es-CL", {
@@ -146,15 +146,17 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       setProject(refreshed);
       applyProjectToForm(refreshed);
       form.clearErrors();
+      toast.success("Proyecto guardado");
       router.refresh();
     } catch (err) {
       const message =
         err instanceof ApiError
           ? err.status === 403
-            ? "Solo el dueno del proyecto puede editarlo."
+            ? "Solo el dueño del proyecto puede editarlo."
             : err.message
           : "No se pudo guardar el proyecto.";
       form.setError("root", { message });
+      toast.error(message);
     }
   });
 
@@ -164,7 +166,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         <CardHeader>
           <CardTitle>Proyecto</CardTitle>
           <CardDescription>
-            Inicia sesion para ver y editar este proyecto.
+            Iniciá sesión para ver y editar este proyecto.
           </CardDescription>
         </CardHeader>
         <CardFooter>
@@ -180,7 +182,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner className="size-5" />
-        Cargando proyecto…
+        Cargando proyectoâ¦
       </div>
     );
   }
@@ -231,7 +233,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         <p className="text-sm text-muted-foreground">
           Actualizado {formatDateTime(project.updatedAt)}
           {!isOwner ? (
-            <span className="text-muted-foreground"> · Solo lectura (no sos dueno)</span>
+            <span className="text-muted-foreground"> Â· Solo lectura (no sos dueño)</span>
           ) : null}
         </p>
       </div>
@@ -240,7 +242,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         <CardHeader>
           <CardTitle>Detalle</CardTitle>
           <CardDescription>
-            Creado {formatDateTime(project.createdAt)} · ID {project.id}
+            Creado {formatDateTime(project.createdAt)} Â· ID {project.id}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -275,12 +277,11 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                 </Field>
 
                 <Field data-invalid={!!form.formState.errors.description}>
-                  <FieldLabel htmlFor="edit-project-description">Descripcion</FieldLabel>
-                  <textarea
+                  <FieldLabel htmlFor="edit-project-description">Descripción</FieldLabel>
+                  <Textarea
                     id="edit-project-description"
                     rows={4}
                     aria-invalid={!!form.formState.errors.description}
-                    className={textareaClassName}
                     disabled={form.formState.isSubmitting}
                     {...form.register("description")}
                   />
@@ -296,23 +297,21 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                     {form.formState.isSubmitting ? (
                       <>
                         <Spinner data-icon="inline-start" className="size-4" />
-                        Guardando…
+                        Guardandoâ¦
                       </>
                     ) : (
                       "Guardar cambios"
                     )}
                   </Button>
-                  <Link
+                  <DiscardChangesDialog
                     href="/dashboard/projects"
-                    className={cn(buttonVariants({ variant: "outline" }))}
-                  >
-                    Cancelar
-                  </Link>
+                    dirty={form.formState.isDirty}
+                  />
                 </div>
               </FieldGroup>
             </form>
           ) : (
-            <div className="space-y-2 text-sm">
+            <div className="flex flex-col gap-2 text-sm">
               <p>
                 <span className="font-medium text-foreground">Nombre:</span> {project.name}
               </p>
@@ -321,8 +320,8 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                 <span className="font-mono">{project.key}</span>
               </p>
               <p>
-                <span className="font-medium text-foreground">Descripcion:</span>{" "}
-                {project.description?.trim() ? project.description : "—"}
+                <span className="font-medium text-foreground">Descripción:</span>{" "}
+                {project.description?.trim() ? project.description : "â"}
               </p>
             </div>
           )}
@@ -338,11 +337,13 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           {project.members.length === 0 ? (
             <p className="text-sm text-muted-foreground">Sin miembros listados.</p>
           ) : (
-            <ul className="list-inside list-disc space-y-1 text-sm">
+            <ul className="flex flex-col gap-2 text-sm">
               {project.members.map((m) => (
-                <li key={m.userId}>
-                  {m.user.displayName ?? m.user.email}
-                  <span className="text-muted-foreground"> ({m.role})</span>
+                <li key={m.userId} className="flex flex-wrap items-center gap-2">
+                  <span>{m.user.displayName ?? m.user.email}</span>
+                  <Badge variant={m.role === "OWNER" ? "default" : "secondary"}>
+                    {m.role === "OWNER" ? "DueÃ±o" : "Miembro"}
+                  </Badge>
                 </li>
               ))}
             </ul>
@@ -361,14 +362,13 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           ) : (
             <ul className="flex flex-wrap gap-2 text-sm">
               {project.labels.map((label) => (
-                <li
-                  key={label.id}
-                  className="rounded-md border border-border bg-muted/40 px-2 py-1"
-                >
-                  {label.name}
-                  {label.color ? (
-                    <span className="text-muted-foreground"> · {label.color}</span>
-                  ) : null}
+                <li key={label.id}>
+                  <Badge variant="outline">
+                    {label.name}
+                    {label.color ? (
+                      <span className="ml-1 text-muted-foreground">{label.color}</span>
+                    ) : null}
+                  </Badge>
                 </li>
               ))}
             </ul>

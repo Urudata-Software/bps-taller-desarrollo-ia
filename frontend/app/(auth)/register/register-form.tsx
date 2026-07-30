@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -50,21 +51,23 @@ export function RegisterForm() {
     setServerError(null);
     try {
       await registerAccount(data.email.trim(), data.displayName.trim());
+      toast.success("Cuenta creada");
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : "Something went wrong";
+        err instanceof ApiError ? err.message : "Ocurrió un error";
       setServerError(message);
+      toast.error(message);
     }
   });
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Create account</CardTitle>
+    <Card className="w-full shadow-sm">
+      <CardHeader className="gap-2">
+        <CardTitle className="text-xl">Crear cuenta</CardTitle>
         <CardDescription>
-          Enter your email and display name to get started.
+          Ingresá tu email y nombre para empezar.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -83,7 +86,7 @@ export function RegisterForm() {
             </Field>
             <Field data-invalid={!!form.formState.errors.displayName}>
               <FieldLabel htmlFor="register-display-name">
-                Display name
+                Nombre para mostrar
               </FieldLabel>
               <Input
                 id="register-display-name"
@@ -105,10 +108,10 @@ export function RegisterForm() {
               {form.formState.isSubmitting ? (
                 <>
                   <Spinner data-icon="inline-start" />
-                  Creating account…
+                  Creando cuenta…
                 </>
               ) : (
-                "Register"
+                "Registrarse"
               )}
             </Button>
           </FieldGroup>
@@ -116,19 +119,19 @@ export function RegisterForm() {
       </CardContent>
       <CardFooter className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
         <p>
-          Already have an account?{" "}
+          ¿Ya tenés cuenta?{" "}
           <Link
             href="/login"
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
-            Sign in
+            Iniciar sesión
           </Link>
         </p>
         <Link
           href="/"
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Back to home
+          Volver al inicio
         </Link>
       </CardFooter>
     </Card>

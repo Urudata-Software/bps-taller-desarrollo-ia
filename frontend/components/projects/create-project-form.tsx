@@ -4,7 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +23,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
 import { createProject } from "@/lib/api/projects";
 import type { CreateProjectInput } from "@/lib/api/types";
@@ -30,10 +33,6 @@ import {
   createProjectFormSchema,
 } from "@/lib/validations/project";
 import { cn } from "@/lib/utils";
-
-const textareaClassName = cn(
-  "min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30",
-);
 
 export function CreateProjectForm() {
   const router = useRouter();
@@ -60,12 +59,14 @@ export function CreateProjectForm() {
 
       const created = await createProject({ token, body });
       form.clearErrors();
+      toast.success("Proyecto creado");
       router.push(`/dashboard/projects/${created.id}`);
       router.refresh();
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : "No se pudo crear el proyecto.";
       form.setError("root", { message });
+      toast.error(message);
     }
   });
 
@@ -74,7 +75,7 @@ export function CreateProjectForm() {
       <Card className="w-full">
         <CardHeader>
           <CardTitle>Nuevo proyecto</CardTitle>
-          <CardDescription>Inicia sesion para crear un proyecto.</CardDescription>
+          <CardDescription>Iniciá sesión para crear un proyecto.</CardDescription>
         </CardHeader>
         <CardContent>
           <Link href="/dashboard/projects" className={cn(buttonVariants({ variant: "outline" }))}>
@@ -90,7 +91,7 @@ export function CreateProjectForm() {
       <CardHeader>
         <CardTitle>Nuevo proyecto</CardTitle>
         <CardDescription>
-          La clave es un identificador corto en mayusculas (por ejemplo CURS01). La descripcion es
+          La clave es un identificador corto en mayúsculas (por ejemplo CURS01). La Descripción es
           opcional.
         </CardDescription>
       </CardHeader>
@@ -125,12 +126,11 @@ export function CreateProjectForm() {
             </Field>
 
             <Field data-invalid={!!form.formState.errors.description}>
-              <FieldLabel htmlFor="project-description">Descripcion (opcional)</FieldLabel>
-              <textarea
+              <FieldLabel htmlFor="project-description">Descripción (opcional)</FieldLabel>
+              <Textarea
                 id="project-description"
                 rows={4}
                 aria-invalid={!!form.formState.errors.description}
-                className={textareaClassName}
                 disabled={form.formState.isSubmitting}
                 {...form.register("description")}
               />
@@ -146,18 +146,16 @@ export function CreateProjectForm() {
                 {form.formState.isSubmitting ? (
                   <>
                     <Spinner data-icon="inline-start" className="size-4" />
-                    Creando…
+                    Creandoâ¦
                   </>
                 ) : (
                   "Crear proyecto"
                 )}
               </Button>
-              <Link
+              <DiscardChangesDialog
                 href="/dashboard/projects"
-                className={cn(buttonVariants({ variant: "outline" }))}
-              >
-                Cancelar
-              </Link>
+                dirty={form.formState.isDirty}
+              />
             </div>
           </FieldGroup>
         </form>

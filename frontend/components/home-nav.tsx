@@ -19,7 +19,7 @@ export function HomeNav() {
         href="/dashboard"
         className={cn(buttonVariants({ size: "lg" }), "min-w-[10rem]")}
       >
-        Go to dashboard
+        Ir al panel
       </Link>
     );
   }
@@ -33,7 +33,7 @@ export function HomeNav() {
           "min-w-[10rem] justify-center",
         )}
       >
-        Register
+        Registrarse
       </Link>
       <Link
         href="/login"
@@ -42,7 +42,7 @@ export function HomeNav() {
           "min-w-[10rem] justify-center",
         )}
       >
-        Sign in
+        Iniciar sesión
       </Link>
     </div>
   );
