@@ -146,7 +146,7 @@ export function CreateProjectForm() {
                 {form.formState.isSubmitting ? (
                   <>
                     <Spinner data-icon="inline-start" className="size-4" />
-                    Creandoâ¦
+                    Creando…
                   </>
                 ) : (
                   "Crear proyecto"

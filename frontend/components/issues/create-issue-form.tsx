@@ -65,7 +65,7 @@ export function CreateIssueForm() {
 
   const projectItems = projects.map((p) => ({
     value: p.id,
-    label: `${p.key} â ${p.name}`,
+    label: `${p.key} — ${p.name}`,
   }));
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export function CreateIssueForm() {
         {projectsLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner className="size-5" />
-            Cargando proyectosâ¦
+            Cargando proyectos…
           </div>
         ) : null}
         {projectsError ? (
@@ -296,7 +296,7 @@ export function CreateIssueForm() {
                   {form.formState.isSubmitting ? (
                     <>
                       <Spinner data-icon="inline-start" className="size-4" />
-                      Creandoâ¦
+                      Creando…
                     </>
                   ) : (
                     "Crear issue"

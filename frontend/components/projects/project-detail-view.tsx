@@ -204,7 +204,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner className="size-5" />
-        Cargando proyectoâ¦
+        Cargando proyecto…
       </div>
     );
   }
@@ -256,7 +256,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           <p className="text-sm text-muted-foreground">
             Actualizado {formatDateTime(project.updatedAt)}
             {!isOwner ? (
-              <span className="text-muted-foreground"> Â· Solo lectura (no sos dueño)</span>
+              <span className="text-muted-foreground"> · Solo lectura (no sos dueño)</span>
             ) : null}
           </p>
         </div>
@@ -282,7 +282,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         <CardHeader>
           <CardTitle>Detalle</CardTitle>
           <CardDescription>
-            Creado {formatDateTime(project.createdAt)} Â· ID {project.id}
+            Creado {formatDateTime(project.createdAt)} · ID {project.id}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -337,7 +337,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                     {form.formState.isSubmitting ? (
                       <>
                         <Spinner data-icon="inline-start" className="size-4" />
-                        Guardandoâ¦
+                        Guardando…
                       </>
                     ) : (
                       "Guardar cambios"
@@ -361,7 +361,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
               </p>
               <p>
                 <span className="font-medium text-foreground">Descripción:</span>{" "}
-                {project.description?.trim() ? project.description : "â"}
+                {project.description?.trim() ? project.description : "—"}
               </p>
             </div>
           )}

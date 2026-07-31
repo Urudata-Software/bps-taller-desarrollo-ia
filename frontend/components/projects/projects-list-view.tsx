@@ -39,10 +39,10 @@ function formatDate(value: string) {
 }
 
 function truncate(text: string | null, max: number) {
-  if (!text) return "â";
+  if (!text) return "—";
   const t = text.trim();
   if (t.length <= max) return t;
-  return `${t.slice(0, max - 1)}â¦`;
+  return `${t.slice(0, max - 1)}…`;
 }
 
 export function ProjectsListView({ initialQuery = "" }: { initialQuery?: string }) {

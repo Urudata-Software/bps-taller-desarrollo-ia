@@ -224,7 +224,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
         <CardHeader>
           <CardTitle>Issue</CardTitle>
           <CardDescription>
-            Inicia sesiÃ³n para ver y editar este issue.
+            Inicia sesión para ver y editar este issue.
           </CardDescription>
         </CardHeader>
         <CardFooter>
@@ -240,7 +240,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner className="size-5" />
-        Cargando issueâ¦
+        Cargando issue…
       </div>
     );
   }
@@ -291,10 +291,10 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
           Actualizado {formatDateTime(issue.updatedAt)}
           {project ? (
             <>
-              {" Â· "}
+              {" · "}
               Proyecto:{" "}
               <span className="text-foreground">
-                {project.key} â {project.name}
+                {project.key} — {project.name}
               </span>
             </>
           ) : null}
@@ -318,7 +318,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
         <CardHeader>
           <CardTitle>Detalle</CardTitle>
           <CardDescription>
-            Creado {formatDateTime(issue.createdAt)} Â· ID {issue.id}
+            Creado {formatDateTime(issue.createdAt)} · ID {issue.id}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -467,7 +467,7 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
                   {form.formState.isSubmitting ? (
                     <>
                       <Spinner data-icon="inline-start" className="size-4" />
-                      Guardandoâ¦
+                      Guardando…
                     </>
                   ) : (
                     "Guardar cambios"

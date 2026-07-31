@@ -134,7 +134,7 @@ export function IssuesListView({
     { value: "all", label: "Todos los proyectos" },
     ...projects.map((p) => ({
       value: p.id,
-      label: `${p.key} â ${p.name}`,
+      label: `${p.key} — ${p.name}`,
     })),
   ];
 
