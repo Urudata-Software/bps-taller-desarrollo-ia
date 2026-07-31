@@ -62,6 +62,36 @@ async function createLabel(data) {
   return prisma.label.create({ data });
 }
 
+async function findIssuesByIdsBrief(issueIds) {
+  return prisma.issue.findMany({ where: { id: { in: issueIds } } });
+}
+
+async function updateManyIssues(issueIds, data) {
+  return prisma.issue.updateMany({
+    where: { id: { in: issueIds } },
+    data,
+  });
+}
+
+async function createActivityEntries(entries) {
+  if (entries.length === 0) return;
+  await prisma.activityLog.createMany({ data: entries });
+}
+
+async function countActivity(issueId) {
+  return prisma.activityLog.count({ where: { issueId } });
+}
+
+async function findActivity(issueId, { skip, take }) {
+  return prisma.activityLog.findMany({
+    where: { issueId },
+    skip,
+    take,
+    orderBy: { createdAt: "desc" },
+    include: { user: true },
+  });
+}
+
 module.exports = {
   createIssue,
   countIssues,
@@ -72,4 +102,9 @@ module.exports = {
   updateIssue,
   deleteIssue,
   createLabel,
+  findIssuesByIdsBrief,
+  updateManyIssues,
+  createActivityEntries,
+  countActivity,
+  findActivity,
 };

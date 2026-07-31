@@ -41,6 +41,36 @@ async function addMember(projectId, email, role, userId) {
   return repository.upsertProjectMembership(projectId, user.id, role);
 }
 
+async function updateMemberRole(projectId, targetUserId, role, userId) {
+  const owner = await repository.findMembership(projectId, userId);
+  if (!owner || owner.role !== "OWNER") throw new HttpError(403, "Owner access required");
+
+  const membership = await repository.findMembership(projectId, targetUserId);
+  if (!membership) throw new HttpError(404, "Member not found");
+
+  if (membership.role === "OWNER" && role !== "OWNER") {
+    const owners = await repository.countProjectOwners(projectId);
+    if (owners <= 1) throw new HttpError(400, "Project must have at least one owner");
+  }
+
+  return repository.updateProjectMembershipRole(projectId, targetUserId, role);
+}
+
+async function removeMember(projectId, targetUserId, userId) {
+  const owner = await repository.findMembership(projectId, userId);
+  if (!owner || owner.role !== "OWNER") throw new HttpError(403, "Owner access required");
+
+  const membership = await repository.findMembership(projectId, targetUserId);
+  if (!membership) throw new HttpError(404, "Member not found");
+
+  if (membership.role === "OWNER") {
+    const owners = await repository.countProjectOwners(projectId);
+    if (owners <= 1) throw new HttpError(400, "Project must have at least one owner");
+  }
+
+  await repository.deleteProjectMembership(projectId, targetUserId);
+}
+
 module.exports = {
   createProject,
   listProjects,
@@ -48,4 +78,6 @@ module.exports = {
   updateProject,
   removeProject,
   addMember,
+  updateMemberRole,
+  removeMember,
 };

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { IssuesListSkeleton } from "@/components/issues/issues-list-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -35,12 +36,25 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiError } from "@/lib/api/client";
-import { listAllIssues, updateIssue } from "@/lib/api/issues";
-import { listProjects } from "@/lib/api/projects";
-import type { Issue, IssuePriority, IssueStatus, PaginatedResponse, Project } from "@/lib/api/types";
+import {
+  bulkUpdateIssues,
+  deleteIssue,
+  listAllIssues,
+  updateIssue,
+} from "@/lib/api/issues";
+import { getProject, listProjects } from "@/lib/api/projects";
+import type {
+  Issue,
+  IssuePriority,
+  IssueStatus,
+  PaginatedResponse,
+  Project,
+  ProjectLabel,
+} from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
 import {
   PRIORITY_FILTER_ITEMS,
+  PRIORITY_ITEMS,
   PRIORITY_LABELS,
   STATUS_FILTER_ITEMS,
   STATUS_ITEMS,
@@ -73,11 +87,13 @@ export function IssuesListView({
   initialQuery = "",
   initialStatus = "all",
   initialPriority = "all",
+  initialLabelId,
 }: {
   initialFilterProjectId?: string;
   initialQuery?: string;
   initialStatus?: IssueStatus | "all";
   initialPriority?: IssuePriority | "all";
+  initialLabelId?: string;
 }) {
   const router = useRouter();
   const { token } = useAuth();
@@ -88,12 +104,15 @@ export function IssuesListView({
   const [draftStatus, setDraftStatus] = useState<IssueStatus | "all">(initialStatus);
   const [draftPriority, setDraftPriority] = useState<IssuePriority | "all">(initialPriority);
   const [draftProjectId, setDraftProjectId] = useState<string | "all">(initialProject);
+  const [draftLabelId, setDraftLabelId] = useState<string | "all">(initialLabelId ?? "all");
+  const [projectLabels, setProjectLabels] = useState<ProjectLabel[]>([]);
 
   const [applied] = useState(() => ({
     q: initialQuery.trim(),
     status: initialStatus,
     priority: initialPriority,
     projectId: initialProject,
+    labelId: initialLabelId ?? "all",
   }));
 
   const [projects, setProjects] = useState<Project[]>([]);
@@ -106,11 +125,24 @@ export function IssuesListView({
   const [statusError, setStatusError] = useState<string | null>(null);
   const skipFullLoadingRef = useRef(false);
 
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkStatus, setBulkStatus] = useState<IssueStatus | "none">("none");
+  const [bulkPriority, setBulkPriority] = useState<IssuePriority | "none">("none");
+  const [isBulkApplying, setIsBulkApplying] = useState(false);
+
   const projectItems = [
     { value: "all", label: "Todos los proyectos" },
     ...projects.map((p) => ({
       value: p.id,
       label: `${p.key} â ${p.name}`,
+    })),
+  ];
+
+  const labelItems = [
+    { value: "all", label: "Todas las etiquetas" },
+    ...projectLabels.map((label) => ({
+      value: label.id,
+      label: label.name,
     })),
   ];
 
@@ -128,6 +160,24 @@ export function IssuesListView({
       cancelled = true;
     };
   }, [token]);
+
+  useEffect(() => {
+    if (!token || draftProjectId === "all") {
+      setProjectLabels([]);
+      return;
+    }
+    let cancelled = false;
+    void getProject(token, draftProjectId)
+      .then((detail) => {
+        if (!cancelled) setProjectLabels(detail.labels);
+      })
+      .catch(() => {
+        if (!cancelled) setProjectLabels([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, draftProjectId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -150,6 +200,7 @@ export function IssuesListView({
           q: applied.q || undefined,
           status: applied.status,
           priority: applied.priority,
+          labelId: applied.labelId === "all" ? undefined : applied.labelId,
           page: 1,
           pageSize: 50,
         });
@@ -178,6 +229,7 @@ export function IssuesListView({
     applied.status,
     applied.priority,
     applied.projectId,
+    applied.labelId,
     retryKey,
     dataVersion,
   ]);
@@ -189,6 +241,9 @@ export function IssuesListView({
     if (qTrim) params.set("q", qTrim);
     if (draftStatus !== "all") params.set("status", draftStatus);
     if (draftPriority !== "all") params.set("priority", draftPriority);
+    if (draftProjectId !== "all" && draftLabelId !== "all") {
+      params.set("labelId", draftLabelId);
+    }
     const qs = params.toString();
     router.push(qs ? `/dashboard/issues?${qs}` : "/dashboard/issues");
   }
@@ -211,6 +266,85 @@ export function IssuesListView({
       setUpdatingIssueId(null);
     }
   }
+
+  function toggleSelected(issueId: string) {
+    setSelectedIds((prev) =>
+      prev.includes(issueId)
+        ? prev.filter((id) => id !== issueId)
+        : [...prev, issueId],
+    );
+  }
+
+  function toggleSelectAll() {
+    if (!data) return;
+    const visibleIds = data.items.map((issue) => issue.id);
+    setSelectedIds((prev) =>
+      prev.length === visibleIds.length ? [] : visibleIds,
+    );
+  }
+
+  function clearSelectionAndRefresh() {
+    setSelectedIds([]);
+    setBulkStatus("none");
+    setBulkPriority("none");
+    skipFullLoadingRef.current = true;
+    setDataVersion((v) => v + 1);
+  }
+
+  async function handleBulkApply() {
+    if (!token || selectedIds.length === 0) return;
+    if (bulkStatus === "none" && bulkPriority === "none") {
+      toast.error("Elegí un estado o una prioridad para aplicar.");
+      return;
+    }
+    setIsBulkApplying(true);
+    try {
+      const result = await bulkUpdateIssues({
+        token,
+        body: {
+          ids: selectedIds,
+          ...(bulkStatus !== "none" ? { status: bulkStatus } : {}),
+          ...(bulkPriority !== "none" ? { priority: bulkPriority } : {}),
+        },
+      });
+      clearSelectionAndRefresh();
+      toast.success(`${result.updated} issue${result.updated === 1 ? "" : "s"} actualizado${result.updated === 1 ? "" : "s"}`);
+    } catch (err) {
+      toast.error(
+        err instanceof ApiError ? err.message : "No se pudieron actualizar los issues.",
+      );
+    } finally {
+      setIsBulkApplying(false);
+    }
+  }
+
+  async function handleBulkDelete() {
+    if (!token || selectedIds.length === 0) return;
+    try {
+      await Promise.all(
+        selectedIds.map((issueId) => deleteIssue({ issueId, token })),
+      );
+      const count = selectedIds.length;
+      clearSelectionAndRefresh();
+      toast.success(`${count} issue${count === 1 ? "" : "s"} eliminado${count === 1 ? "" : "s"}`);
+    } catch (err) {
+      skipFullLoadingRef.current = true;
+      setDataVersion((v) => v + 1);
+      toast.error(
+        err instanceof ApiError ? err.message : "No se pudieron eliminar los issues.",
+      );
+      throw err;
+    }
+  }
+
+  const bulkStatusItems = [
+    { value: "none", label: "Estado (sin cambio)" },
+    ...STATUS_ITEMS,
+  ];
+  const bulkPriorityItems = [
+    { value: "none", label: "Prioridad (sin cambio)" },
+    ...PRIORITY_ITEMS,
+  ];
 
   const appliedLabel =
     applied.projectId === "all"
@@ -243,9 +377,11 @@ export function IssuesListView({
           <Select
             items={projectItems}
             value={draftProjectId}
-            onValueChange={(value) =>
-              setDraftProjectId(value === null || value === "all" ? "all" : value)
-            }
+            onValueChange={(value) => {
+              const next = value === null || value === "all" ? "all" : value;
+              setDraftProjectId(next);
+              setDraftLabelId("all");
+            }}
           >
             <SelectTrigger className="min-w-[10rem] md:max-w-[14rem]" aria-label="Filtrar por proyecto">
               <SelectValue />
@@ -309,6 +445,31 @@ export function IssuesListView({
               </SelectGroup>
             </SelectContent>
           </Select>
+          <Select
+            items={labelItems}
+            value={draftLabelId}
+            disabled={draftProjectId === "all"}
+            onValueChange={(value) => {
+              if (value === null) return;
+              setDraftLabelId(value);
+            }}
+          >
+            <SelectTrigger
+              className="w-full md:w-auto"
+              aria-label="Filtrar por etiqueta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {labelItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
           <Button type="button" onClick={applyFilters} className="shrink-0">
             Aplicar
           </Button>
@@ -335,6 +496,87 @@ export function IssuesListView({
           </div>
         ) : null}
 
+        {selectedIds.length > 0 ? (
+          <div
+            data-testid="bulk-actions"
+            className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 md:flex-row md:items-center"
+          >
+            <p className="text-sm font-medium">
+              {selectedIds.length} seleccionado{selectedIds.length === 1 ? "" : "s"}
+            </p>
+            <div className="flex flex-1 flex-col gap-2 md:flex-row md:items-center md:justify-end">
+              <Select
+                items={bulkStatusItems}
+                value={bulkStatus}
+                disabled={isBulkApplying}
+                onValueChange={(value) => {
+                  if (value === null) return;
+                  setBulkStatus(value as IssueStatus | "none");
+                }}
+              >
+                <SelectTrigger className="md:w-auto" aria-label="Nuevo estado en lote">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {bulkStatusItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <Select
+                items={bulkPriorityItems}
+                value={bulkPriority}
+                disabled={isBulkApplying}
+                onValueChange={(value) => {
+                  if (value === null) return;
+                  setBulkPriority(value as IssuePriority | "none");
+                }}
+              >
+                <SelectTrigger className="md:w-auto" aria-label="Nueva prioridad en lote">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {bulkPriorityItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isBulkApplying}
+                onClick={() => void handleBulkApply()}
+              >
+                {isBulkApplying ? (
+                  <>
+                    <Spinner data-icon="inline-start" className="size-4" />
+                    Aplicando…
+                  </>
+                ) : (
+                  "Aplicar cambios"
+                )}
+              </Button>
+              <ConfirmDeleteDialog
+                triggerLabel="Eliminar seleccionados"
+                triggerVariant="destructive"
+                triggerSize="sm"
+                title={`¿Eliminar ${selectedIds.length} issue${selectedIds.length === 1 ? "" : "s"}?`}
+                description="Se eliminarán también sus comentarios. Esta acción no se puede deshacer."
+                disabled={isBulkApplying}
+                onConfirm={handleBulkDelete}
+              />
+            </div>
+          </div>
+        ) : null}
+
         {!error && (!data || data.items.length === 0) ? (
           <div className="rounded-lg border border-dashed border-border bg-muted/30 p-6 text-sm text-muted-foreground">
             No hay issues para los filtros seleccionados.
@@ -346,6 +588,18 @@ export function IssuesListView({
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-8">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-primary"
+                      aria-label="Seleccionar todos los issues"
+                      checked={
+                        data.items.length > 0 &&
+                        selectedIds.length === data.items.length
+                      }
+                      onChange={toggleSelectAll}
+                    />
+                  </TableHead>
                   <TableHead>Título</TableHead>
                   <TableHead>Proyecto</TableHead>
                   <TableHead>Estado</TableHead>
@@ -358,6 +612,15 @@ export function IssuesListView({
               <TableBody>
                 {data.items.map((issue) => (
                   <TableRow key={issue.id}>
+                    <TableCell>
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        aria-label={`Seleccionar ${issue.title}`}
+                        checked={selectedIds.includes(issue.id)}
+                        onChange={() => toggleSelected(issue.id)}
+                      />
+                    </TableCell>
                     <TableCell className="font-medium">{issue.title}</TableCell>
                     <TableCell>
                       {issue.project

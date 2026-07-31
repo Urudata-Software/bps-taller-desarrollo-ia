@@ -54,6 +54,24 @@ async function upsertProjectMembership(projectId, userId, role) {
   });
 }
 
+async function countProjectOwners(projectId) {
+  return prisma.projectMember.count({ where: { projectId, role: "OWNER" } });
+}
+
+async function updateProjectMembershipRole(projectId, userId, role) {
+  return prisma.projectMember.update({
+    where: { projectId_userId: { projectId, userId } },
+    data: { role },
+    include: { user: true },
+  });
+}
+
+async function deleteProjectMembership(projectId, userId) {
+  return prisma.projectMember.delete({
+    where: { projectId_userId: { projectId, userId } },
+  });
+}
+
 module.exports = {
   createProjectWithOwner,
   findProjectsByUser,
@@ -64,4 +82,7 @@ module.exports = {
   findUserByEmail,
   createUserByEmail,
   upsertProjectMembership,
+  countProjectOwners,
+  updateProjectMembershipRole,
+  deleteProjectMembership,
 };

@@ -6,6 +6,8 @@ const {
   issueQuerySchema,
   allIssuesQuerySchema,
   createLabelSchema,
+  bulkUpdateIssuesSchema,
+  activityQuerySchema,
   toIssueResponse,
   toIssueListResponse,
   toLabelResponse,
@@ -33,9 +35,21 @@ router.get("/issues", async (req, res) => {
   res.json(toIssueListResponse(result));
 });
 
+router.patch("/issues/bulk", async (req, res) => {
+  const body = bulkUpdateIssuesSchema.parse(req.body);
+  const result = await service.bulkUpdateIssues(body, req.user.id);
+  res.json(result);
+});
+
 router.get("/issues/:issueId", async (req, res) => {
   const issue = await service.getIssue(req.params.issueId, req.user.id);
   res.json(toIssueResponse(issue));
+});
+
+router.get("/issues/:issueId/activity", async (req, res) => {
+  const query = activityQuerySchema.parse(req.query);
+  const result = await service.listActivity(req.params.issueId, req.user.id, query);
+  res.json(result);
 });
 
 router.patch("/issues/:issueId", async (req, res) => {

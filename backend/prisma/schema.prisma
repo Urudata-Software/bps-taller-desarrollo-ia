@@ -29,6 +29,11 @@ enum IssuePriority {
   HIGH
 }
 
+enum ActivityType {
+  CREATED
+  UPDATED
+}
+
 model User {
   id               String          @id @default(cuid())
   email            String          @unique
@@ -40,6 +45,7 @@ model User {
   assignedIssues   Issue[]         @relation("IssueAssignee")
   createdIssues    Issue[]         @relation("IssueCreatedBy")
   comments         Comment[]
+  activityLogs     ActivityLog[]
 }
 
 model Project {
@@ -84,6 +90,7 @@ model Issue {
   createdBy   User           @relation("IssueCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   comments    Comment[]
   issueLabels IssueLabel[]
+  activityLogs ActivityLog[]
 }
 
 model Comment {
@@ -116,4 +123,19 @@ model IssueLabel {
   label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
 
   @@id([issueId, labelId])
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  issueId   String
+  userId    String
+  type      ActivityType
+  field     String?
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime     @default(now())
+  issue     Issue        @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([issueId, createdAt])
 }

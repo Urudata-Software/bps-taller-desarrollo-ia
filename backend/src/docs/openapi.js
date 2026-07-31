@@ -8,6 +8,7 @@ const {
   projectSchema,
   updateProjectSchema,
   addProjectMemberSchema,
+  updateProjectMemberSchema,
 } = require("../modules/projects/projects.schemas");
 const {
   issueSchema,
@@ -15,7 +16,10 @@ const {
   issueQuerySchema,
   allIssuesQuerySchema,
   createLabelSchema,
+  bulkUpdateIssuesSchema,
+  activityQuerySchema,
 } = require("../modules/issues/issues.schemas");
+const { searchQuerySchema } = require("../modules/search/search.schemas");
 const {
   createCommentSchema,
   updateCommentSchema,
@@ -27,17 +31,22 @@ function getOpenApiSpec() {
   const projectIdParamSchema = z.object({ projectId: z.string() });
   const issueIdParamSchema = z.object({ issueId: z.string() });
   const issueCommentParamsSchema = z.object({ issueId: z.string(), commentId: z.string() });
+  const projectMemberParamsSchema = z.object({ projectId: z.string(), userId: z.string() });
 
   registry.register("RegisterRequest", registerSchema);
   registry.register("LoginRequest", loginSchema);
   registry.register("CreateProjectRequest", projectSchema);
   registry.register("UpdateProjectRequest", updateProjectSchema);
   registry.register("AddProjectMemberRequest", addProjectMemberSchema);
+  registry.register("UpdateProjectMemberRequest", updateProjectMemberSchema);
   registry.register("CreateIssueRequest", issueSchema);
   registry.register("UpdateIssueRequest", updateIssueSchema);
   registry.register("IssueQuery", issueQuerySchema);
   registry.register("AllIssuesQuery", allIssuesQuerySchema);
   registry.register("CreateLabelRequest", createLabelSchema);
+  registry.register("BulkUpdateIssuesRequest", bulkUpdateIssuesSchema);
+  registry.register("ActivityQuery", activityQuerySchema);
+  registry.register("SearchQuery", searchQuerySchema);
   registry.register("CreateCommentRequest", createCommentSchema);
   registry.register("UpdateCommentRequest", updateCommentSchema);
   registry.register("CommentListQuery", commentListQuerySchema);
@@ -126,6 +135,37 @@ function getOpenApiSpec() {
   });
 
   registry.registerPath({
+    method: "patch",
+    path: "/projects/{projectId}/members/{userId}",
+    summary: "Cambiar rol de un miembro del proyecto",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: projectMemberParamsSchema,
+      body: { content: { "application/json": { schema: updateProjectMemberSchema } } },
+    },
+    responses: {
+      200: { description: "Membresía actualizada" },
+      400: { description: "El proyecto debe tener al menos un dueño" },
+      403: { description: "Requiere rol OWNER" },
+      404: { description: "Miembro no encontrado" },
+    },
+  });
+
+  registry.registerPath({
+    method: "delete",
+    path: "/projects/{projectId}/members/{userId}",
+    summary: "Quitar miembro del proyecto",
+    security: [{ bearerAuth: [] }],
+    request: { params: projectMemberParamsSchema },
+    responses: {
+      204: { description: "Miembro eliminado" },
+      400: { description: "El proyecto debe tener al menos un dueño" },
+      403: { description: "Requiere rol OWNER" },
+      404: { description: "Miembro no encontrado" },
+    },
+  });
+
+  registry.registerPath({
     method: "get",
     path: "/projects/{projectId}/issues",
     summary: "Listar issues del proyecto",
@@ -171,12 +211,47 @@ function getOpenApiSpec() {
   });
 
   registry.registerPath({
+    method: "patch",
+    path: "/issues/bulk",
+    summary: "Actualizar estado/prioridad de varios issues",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: { content: { "application/json": { schema: bulkUpdateIssuesSchema } } },
+    },
+    responses: {
+      200: { description: "Cantidad de issues actualizados" },
+      404: { description: "Algún issue no existe o no es accesible" },
+    },
+  });
+
+  registry.registerPath({
     method: "get",
     path: "/issues/{issueId}",
     summary: "Obtener issue",
     security: [{ bearerAuth: [] }],
     request: { params: issueIdParamSchema },
     responses: { 200: { description: "Issue" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/issues/{issueId}/activity",
+    summary: "Historial de actividad del issue",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: issueIdParamSchema,
+      query: activityQuerySchema,
+    },
+    responses: { 200: { description: "Lista paginada de actividad" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/search",
+    summary: "Búsqueda global de proyectos e issues",
+    security: [{ bearerAuth: [] }],
+    request: { query: searchQuerySchema },
+    responses: { 200: { description: "Proyectos e issues que coinciden con el término" } },
   });
 
   registry.registerPath({
@@ -236,6 +311,19 @@ function getOpenApiSpec() {
     responses: {
       200: { description: "Comentario actualizado" },
       403: { description: "Solo el autor puede editar" },
+      404: { description: "Issue o comentario no encontrado" },
+    },
+  });
+
+  registry.registerPath({
+    method: "delete",
+    path: "/issues/{issueId}/comments/{commentId}",
+    summary: "Eliminar comentario",
+    security: [{ bearerAuth: [] }],
+    request: { params: issueCommentParamsSchema },
+    responses: {
+      204: { description: "Comentario eliminado" },
+      403: { description: "Solo el autor puede eliminar" },
       404: { description: "Issue o comentario no encontrado" },
     },
   });

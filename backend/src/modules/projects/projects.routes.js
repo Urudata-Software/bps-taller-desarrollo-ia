@@ -4,6 +4,7 @@ const {
   projectSchema,
   updateProjectSchema,
   addProjectMemberSchema,
+  updateProjectMemberSchema,
   toProjectResponse,
   toProjectsResponse,
 } = require("./projects.schemas");
@@ -43,6 +44,22 @@ router.post("/:projectId/members", async (req, res) => {
   const body = addProjectMemberSchema.parse(req.body);
   const membership = await service.addMember(req.params.projectId, body.email, body.role, req.user.id);
   res.status(201).json(membership);
+});
+
+router.patch("/:projectId/members/:userId", async (req, res) => {
+  const body = updateProjectMemberSchema.parse(req.body);
+  const membership = await service.updateMemberRole(
+    req.params.projectId,
+    req.params.userId,
+    body.role,
+    req.user.id,
+  );
+  res.json(membership);
+});
+
+router.delete("/:projectId/members/:userId", async (req, res) => {
+  await service.removeMember(req.params.projectId, req.params.userId, req.user.id);
+  res.status(204).send();
 });
 
 module.exports = { projectsRouter: router };

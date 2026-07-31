@@ -1,5 +1,7 @@
 import { apiRequest } from "@/lib/api/client";
 import type {
+  ActivityLog,
+  BulkUpdateIssuesInput,
   CreateIssueInput,
   Issue,
   IssuePriority,
@@ -25,6 +27,7 @@ export type ListAllIssuesParams = {
   q?: string;
   status?: IssueStatus | "all";
   priority?: IssuePriority | "all";
+  labelId?: string;
   page?: number;
   pageSize?: number;
 };
@@ -60,6 +63,7 @@ export async function listAllIssues({
   q,
   status,
   priority,
+  labelId,
   page = 1,
   pageSize = 50,
 }: ListAllIssuesParams): Promise<PaginatedResponse<Issue>> {
@@ -68,6 +72,7 @@ export async function listAllIssues({
   if (q?.trim()) params.set("q", q.trim());
   if (status && status !== "all") params.set("status", status);
   if (priority && priority !== "all") params.set("priority", priority);
+  if (labelId) params.set("labelId", labelId);
   params.set("page", String(page));
   params.set("pageSize", String(pageSize));
 
@@ -120,4 +125,55 @@ export async function updateIssue({
     token,
     body,
   });
+}
+
+export async function deleteIssue({
+  issueId,
+  token,
+}: {
+  issueId: string;
+  token: string;
+}): Promise<void> {
+  return apiRequest<void>(`/issues/${issueId}`, {
+    method: "DELETE",
+    token,
+  });
+}
+
+export async function bulkUpdateIssues({
+  token,
+  body,
+}: {
+  token: string;
+  body: BulkUpdateIssuesInput;
+}): Promise<{ updated: number }> {
+  return apiRequest<{ updated: number }>("/issues/bulk", {
+    method: "PATCH",
+    token,
+    body,
+  });
+}
+
+export async function listIssueActivity({
+  issueId,
+  token,
+  page = 1,
+  pageSize = 10,
+}: {
+  issueId: string;
+  token: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResponse<ActivityLog>> {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  params.set("pageSize", String(pageSize));
+
+  return apiRequest<PaginatedResponse<ActivityLog>>(
+    `/issues/${issueId}/activity?${params.toString()}`,
+    {
+      method: "GET",
+      token,
+    },
+  );
 }

@@ -9,6 +9,7 @@ import {
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { GlobalSearch } from "@/components/global-search"
 import { ModeToggle } from "@/components/mode-toggle"
 import {
   AlertDialog,
@@ -159,8 +160,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/80 px-4">
           <SidebarTrigger />
-          <div className="ml-auto md:hidden">
-            <ModeToggle />
+          <div className="ml-auto flex items-center gap-2">
+            <GlobalSearch />
+            <div className="md:hidden">
+              <ModeToggle />
+            </div>
           </div>
         </header>
         <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6">

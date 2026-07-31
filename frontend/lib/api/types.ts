@@ -24,6 +24,8 @@ export type Project = {
   createdById: string;
 };
 
+export type ProjectMemberRole = "OWNER" | "MEMBER";
+
 export type ProjectMember = {
   userId: string;
   role: string;
@@ -54,6 +56,12 @@ export type CreateProjectInput = {
 /** Body for PATCH /projects/:projectId */
 export type UpdateProjectInput = Partial<CreateProjectInput>;
 
+export type IssueLabel = {
+  issueId: string;
+  labelId: string;
+  label?: ProjectLabel;
+};
+
 export type Issue = {
   id: string;
   projectId: string;
@@ -68,6 +76,7 @@ export type Issue = {
   assignee?: Pick<User, "id" | "email" | "displayName"> | null;
   /** Present when listing via GET /issues */
   project?: Project;
+  issueLabels?: IssueLabel[];
 };
 
 export type PaginatedResponse<T> = {
@@ -89,3 +98,52 @@ export type CreateIssueInput = {
 
 /** Body for PATCH /issues/:issueId */
 export type UpdateIssueInput = Partial<CreateIssueInput>;
+
+export type Comment = {
+  id: string;
+  issueId: string;
+  authorId: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+  author?: Pick<User, "id" | "email" | "displayName">;
+};
+
+/** Body for POST /projects/:projectId/members */
+export type AddProjectMemberInput = {
+  email: string;
+  role?: ProjectMemberRole;
+};
+
+/** Body for POST /projects/:projectId/labels */
+export type CreateLabelInput = {
+  name: string;
+  color?: string;
+};
+
+/** Body for PATCH /issues/bulk */
+export type BulkUpdateIssuesInput = {
+  ids: string[];
+  status?: IssueStatus;
+  priority?: IssuePriority;
+};
+
+export type ActivityType = "CREATED" | "UPDATED";
+
+export type ActivityLog = {
+  id: string;
+  issueId: string;
+  userId: string;
+  type: ActivityType;
+  field: string | null;
+  oldValue: string | null;
+  newValue: string | null;
+  createdAt: string;
+  user?: Pick<User, "id" | "email" | "displayName">;
+};
+
+/** Response of GET /search */
+export type SearchResult = {
+  projects: Project[];
+  issues: Issue[];
+};

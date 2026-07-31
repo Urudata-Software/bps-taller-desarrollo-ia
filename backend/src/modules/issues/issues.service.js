@@ -30,6 +30,37 @@ async function getIssueBriefForUser(issueId, userId) {
   return issue;
 }
 
+const TRACKED_FIELDS = ["title", "description", "status", "priority", "assigneeId"];
+
+function buildUpdateActivityEntries(existing, body, userId) {
+  const entries = [];
+  for (const field of TRACKED_FIELDS) {
+    if (body[field] === undefined) continue;
+    const oldValue = existing[field] ?? null;
+    const newValue = body[field] ?? null;
+    if (oldValue === newValue) continue;
+    entries.push({
+      issueId: existing.id,
+      userId,
+      type: "UPDATED",
+      field,
+      oldValue: oldValue === null ? null : String(oldValue).slice(0, 200),
+      newValue: newValue === null ? null : String(newValue).slice(0, 200),
+    });
+  }
+  if (body.labelIds !== undefined) {
+    entries.push({
+      issueId: existing.id,
+      userId,
+      type: "UPDATED",
+      field: "labels",
+      oldValue: null,
+      newValue: null,
+    });
+  }
+  return entries;
+}
+
 async function createIssue(projectId, body, userId) {
   await assertProjectAccess(projectId, userId);
   await assertAssigneeIsMember(projectId, body.assigneeId ?? null);
@@ -47,7 +78,11 @@ async function createIssue(projectId, body, userId) {
       : undefined,
   };
 
-  return repository.createIssue(data);
+  const issue = await repository.createIssue(data);
+  await repository.createActivityEntries([
+    { issueId: issue.id, userId, type: "CREATED" },
+  ]);
+  return issue;
 }
 
 async function listIssues(projectId, userId, query) {
@@ -58,6 +93,7 @@ async function listIssues(projectId, userId, query) {
     status: query.status,
     priority: query.priority,
     assigneeId: query.assigneeId,
+    issueLabels: query.labelId ? { some: { labelId: query.labelId } } : undefined,
     OR: query.q ? [{ title: { contains: query.q } }, { description: { contains: query.q } }] : undefined,
   };
 
@@ -93,6 +129,7 @@ async function listAllAccessibleIssues(userId, query) {
   if (query.status) where.status = query.status;
   if (query.priority) where.priority = query.priority;
   if (query.assigneeId) where.assigneeId = query.assigneeId;
+  if (query.labelId) where.issueLabels = { some: { labelId: query.labelId } };
   if (query.q?.trim()) {
     const term = query.q.trim();
     where.OR = [{ title: { contains: term } }, { description: { contains: term } }];
@@ -133,7 +170,70 @@ async function updateIssue(issueId, body, userId) {
       : undefined,
   };
 
-  return repository.updateIssue(issueId, data);
+  const updated = await repository.updateIssue(issueId, data);
+  await repository.createActivityEntries(
+    buildUpdateActivityEntries(existing, body, userId),
+  );
+  return updated;
+}
+
+async function bulkUpdateIssues(body, userId) {
+  const projects = await projectsRepository.findProjectsByUser(userId);
+  const accessibleProjectIds = new Set(projects.map((p) => p.id));
+
+  const uniqueIds = [...new Set(body.ids)];
+  const issues = await repository.findIssuesByIdsBrief(uniqueIds);
+  const allAccessible =
+    issues.length === uniqueIds.length &&
+    issues.every((issue) => accessibleProjectIds.has(issue.projectId));
+  if (!allAccessible) throw new HttpError(404, "Some issues were not found");
+
+  const data = {};
+  if (body.status !== undefined) data.status = body.status;
+  if (body.priority !== undefined) data.priority = body.priority;
+
+  await repository.updateManyIssues(uniqueIds, data);
+
+  const entries = [];
+  for (const issue of issues) {
+    if (body.status !== undefined && issue.status !== body.status) {
+      entries.push({
+        issueId: issue.id,
+        userId,
+        type: "UPDATED",
+        field: "status",
+        oldValue: issue.status,
+        newValue: body.status,
+      });
+    }
+    if (body.priority !== undefined && issue.priority !== body.priority) {
+      entries.push({
+        issueId: issue.id,
+        userId,
+        type: "UPDATED",
+        field: "priority",
+        oldValue: issue.priority,
+        newValue: body.priority,
+      });
+    }
+  }
+  await repository.createActivityEntries(entries);
+
+  return { updated: uniqueIds.length };
+}
+
+async function listActivity(issueId, userId, query) {
+  await getIssueBriefForUser(issueId, userId);
+
+  const [total, items] = await Promise.all([
+    repository.countActivity(issueId),
+    repository.findActivity(issueId, {
+      skip: (query.page - 1) * query.pageSize,
+      take: query.pageSize,
+    }),
+  ]);
+
+  return { items, total, page: query.page, pageSize: query.pageSize };
 }
 
 async function removeIssue(issueId, userId) {
@@ -158,4 +258,6 @@ module.exports = {
   updateIssue,
   removeIssue,
   createLabel,
+  bulkUpdateIssues,
+  listActivity,
 };

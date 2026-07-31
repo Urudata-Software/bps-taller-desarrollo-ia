@@ -18,11 +18,13 @@ export default async function DashboardIssuesPage({
     q?: string;
     status?: string;
     priority?: string;
+    labelId?: string;
   }>;
 }) {
   const sp = await searchParams;
   const q = sp.q ?? "";
   const projectId = sp.projectId;
+  const labelId = sp.labelId;
   const statusRaw = sp.status;
   const status: IssueStatus | "all" =
     statusRaw === "TODO" || statusRaw === "IN_PROGRESS" || statusRaw === "DONE"
@@ -35,6 +37,7 @@ export default async function DashboardIssuesPage({
     q: q || null,
     s: status === "all" ? null : status,
     pr: priority === "all" ? null : priority,
+    l: labelId ?? null,
   });
 
   return (
@@ -55,6 +58,7 @@ export default async function DashboardIssuesPage({
         initialQuery={q}
         initialStatus={status}
         initialPriority={priority}
+        initialLabelId={labelId}
       />
     </div>
   );

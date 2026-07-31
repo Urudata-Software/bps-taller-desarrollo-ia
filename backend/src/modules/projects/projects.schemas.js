@@ -20,6 +20,12 @@ const addProjectMemberSchema = z
   })
   .openapi("AddProjectMemberRequest");
 
+const updateProjectMemberSchema = z
+  .object({
+    role: z.enum(["OWNER", "MEMBER"]),
+  })
+  .openapi("UpdateProjectMemberRequest");
+
 function toProjectResponse(project) {
   return project;
 }
@@ -32,6 +38,7 @@ module.exports = {
   projectSchema,
   updateProjectSchema,
   addProjectMemberSchema,
+  updateProjectMemberSchema,
   toProjectResponse,
   toProjectsResponse,
 };

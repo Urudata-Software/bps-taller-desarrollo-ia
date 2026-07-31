@@ -32,10 +32,15 @@ async function updateComment(commentId, data) {
   });
 }
 
+async function deleteComment(commentId) {
+  return prisma.comment.delete({ where: { id: commentId } });
+}
+
 module.exports = {
   countComments,
   findComments,
   createComment,
   findCommentByIdForIssue,
   updateComment,
+  deleteComment,
 };

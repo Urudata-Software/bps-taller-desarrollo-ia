@@ -7,8 +7,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
-import { Badge } from "@/components/ui/badge";
+import { ProjectLabelsCard } from "@/components/projects/project-labels-card";
+import { ProjectMembersCard } from "@/components/projects/project-members-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -28,7 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
-import { getProject, updateProject } from "@/lib/api/projects";
+import { deleteProject, getProject, updateProject } from "@/lib/api/projects";
 import type { ProjectDetail } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
 import {
@@ -86,6 +88,26 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       (m) => m.userId === user.id && m.role === "OWNER",
     );
   }, [user, project]);
+
+  const reloadProject = useCallback(async () => {
+    if (!token) return;
+    const refreshed = await getProject(token, projectId);
+    setProject(refreshed);
+  }, [token, projectId]);
+
+  async function handleDeleteProject() {
+    if (!token) return;
+    try {
+      await deleteProject({ token, projectId });
+      toast.success("Proyecto eliminado");
+      router.push("/dashboard/projects");
+    } catch (err) {
+      toast.error(
+        err instanceof ApiError ? err.message : "No se pudo eliminar el proyecto.",
+      );
+      throw err;
+    }
+  }
 
   useEffect(() => {
     if (!token) {
@@ -226,16 +248,34 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          {isOwner ? "Editar proyecto" : "Proyecto"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Actualizado {formatDateTime(project.updatedAt)}
-          {!isOwner ? (
-            <span className="text-muted-foreground"> Â· Solo lectura (no sos dueño)</span>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+            {isOwner ? "Editar proyecto" : "Proyecto"}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Actualizado {formatDateTime(project.updatedAt)}
+            {!isOwner ? (
+              <span className="text-muted-foreground"> Â· Solo lectura (no sos dueño)</span>
+            ) : null}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/dashboard/projects/${projectId}/board`}
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            Ver tablero
+          </Link>
+          {isOwner ? (
+            <ConfirmDeleteDialog
+              triggerLabel="Eliminar proyecto"
+              title="¿Eliminar proyecto?"
+              description="Se eliminarán también sus issues, etiquetas y comentarios. Esta acción no se puede deshacer."
+              onConfirm={handleDeleteProject}
+            />
           ) : null}
-        </p>
+        </div>
       </div>
 
       <Card>
@@ -328,53 +368,18 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Miembros</CardTitle>
-          <CardDescription>Integrantes con acceso al proyecto.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {project.members.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Sin miembros listados.</p>
-          ) : (
-            <ul className="flex flex-col gap-2 text-sm">
-              {project.members.map((m) => (
-                <li key={m.userId} className="flex flex-wrap items-center gap-2">
-                  <span>{m.user.displayName ?? m.user.email}</span>
-                  <Badge variant={m.role === "OWNER" ? "default" : "secondary"}>
-                    {m.role === "OWNER" ? "DueÃ±o" : "Miembro"}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <ProjectMembersCard
+        projectId={projectId}
+        members={project.members}
+        isOwner={isOwner}
+        onChanged={reloadProject}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Etiquetas</CardTitle>
-          <CardDescription>Labels definidos en el proyecto.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {project.labels.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay etiquetas.</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2 text-sm">
-              {project.labels.map((label) => (
-                <li key={label.id}>
-                  <Badge variant="outline">
-                    {label.name}
-                    {label.color ? (
-                      <span className="ml-1 text-muted-foreground">{label.color}</span>
-                    ) : null}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <ProjectLabelsCard
+        projectId={projectId}
+        labels={project.labels}
+        onChanged={reloadProject}
+      />
     </div>
   );
 }

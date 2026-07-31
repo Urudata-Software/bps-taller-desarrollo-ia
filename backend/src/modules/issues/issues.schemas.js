@@ -21,6 +21,7 @@ const issueQuerySchema = z
     status: z.enum(["TODO", "IN_PROGRESS", "DONE"]).optional(),
     priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
     assigneeId: z.string().optional(),
+    labelId: z.string().optional(),
     q: z.string().optional(),
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(10),
@@ -40,6 +41,24 @@ const createLabelSchema = z
   })
   .openapi("CreateLabelRequest");
 
+const bulkUpdateIssuesSchema = z
+  .object({
+    ids: z.array(z.string()).min(1).max(50),
+    status: z.enum(["TODO", "IN_PROGRESS", "DONE"]).optional(),
+    priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
+  })
+  .refine((data) => data.status !== undefined || data.priority !== undefined, {
+    message: "At least one of status or priority is required",
+  })
+  .openapi("BulkUpdateIssuesRequest");
+
+const activityQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .openapi("ActivityQuery");
+
 function toIssueResponse(issue) {
   return issue;
 }
@@ -58,6 +77,8 @@ module.exports = {
   issueQuerySchema,
   allIssuesQuerySchema,
   createLabelSchema,
+  bulkUpdateIssuesSchema,
+  activityQuerySchema,
   toIssueResponse,
   toIssueListResponse,
   toLabelResponse,

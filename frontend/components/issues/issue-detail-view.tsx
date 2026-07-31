@@ -7,7 +7,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
+import { IssueActivity } from "@/components/issues/issue-activity";
+import { IssueComments } from "@/components/issues/issue-comments";
+import { IssueLabelsCard } from "@/components/issues/issue-labels-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -35,7 +39,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
-import { getIssue, updateIssue } from "@/lib/api/issues";
+import { deleteIssue, getIssue, updateIssue } from "@/lib/api/issues";
 import { getProject } from "@/lib/api/projects";
 import type { Issue, ProjectDetail } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
@@ -91,6 +95,26 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
     },
     [form],
   );
+
+  const reloadIssue = useCallback(async () => {
+    if (!token) return;
+    const refreshed = await getIssue({ issueId, token });
+    setIssue(refreshed);
+  }, [token, issueId]);
+
+  async function handleDeleteIssue() {
+    if (!token) return;
+    try {
+      await deleteIssue({ issueId, token });
+      toast.success("Issue eliminado");
+      router.push("/dashboard/issues");
+    } catch (err) {
+      toast.error(
+        err instanceof ApiError ? err.message : "No se pudo eliminar el issue.",
+      );
+      throw err;
+    }
+  }
 
   useEffect(() => {
     if (!token) {
@@ -260,7 +284,8 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
         <h1 className="font-heading text-2xl font-semibold tracking-tight">Editar issue</h1>
         <p className="text-sm text-muted-foreground">
           Actualizado {formatDateTime(issue.updatedAt)}
@@ -274,6 +299,13 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
             </>
           ) : null}
         </p>
+        </div>
+        <ConfirmDeleteDialog
+          triggerLabel="Eliminar issue"
+          title="¿Eliminar issue?"
+          description="Se eliminarán también sus comentarios. Esta acción no se puede deshacer."
+          onConfirm={handleDeleteIssue}
+        />
       </div>
 
       {projectError ? (
@@ -450,6 +482,17 @@ export function IssueDetailView({ issueId }: { issueId: string }) {
           </form>
         </CardContent>
       </Card>
+
+      <IssueLabelsCard
+        issueId={issueId}
+        projectLabels={project?.labels ?? []}
+        assignedLabelIds={(issue.issueLabels ?? []).map((il) => il.labelId)}
+        onChanged={reloadIssue}
+      />
+
+      <IssueComments issueId={issueId} />
+
+      <IssueActivity issueId={issueId} refreshKey={issue.updatedAt} />
     </div>
   );
 }
