@@ -3,6 +3,10 @@
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "k6": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "grafana/mcp-k6:latest"]
     }
   }
 }
