@@ -20,6 +20,12 @@ node_modules
 # testing
 /coverage
 
+# Playwright agent CLI / MCP artifacts (not the automation test suite)
+.playwright-cli/
+automation/.playwright-cli/
+.playwright/*
+!.playwright/cli.config.json
+
 # next.js
 /.next/
 /out/
