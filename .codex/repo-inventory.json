@@ -1,0 +1,1515 @@
+{
+  "schemaVersion": "1.0",
+  "root": "C:\\work\\bps-taller-desarrollo-ia",
+  "repositoryName": "bps-taller-desarrollo-ia",
+  "gitCommit": "b2e31e65d4e3deb986a66d8eceb9e1d49adde7ea",
+  "gitBranch": "testing-1_",
+  "isDirty": true,
+  "counts": {
+    "other": 149,
+    "documentation": 3,
+    "configuration": 13,
+    "test": 17,
+    "manifest": 3,
+    "source": 111,
+    "database": 3
+  },
+  "truncated": false,
+  "files": [
+    {
+      "path": ".gitignore",
+      "category": "other",
+      "size": 828
+    },
+    {
+      "path": "README.md",
+      "category": "documentation",
+      "size": 547
+    },
+    {
+      "path": "skills-lock.json",
+      "category": "configuration",
+      "size": 924
+    },
+    {
+      "path": ".agents/skills/list-view-nextjs-shadcn/SKILL.md",
+      "category": "other",
+      "size": 4629
+    },
+    {
+      "path": ".agents/skills/nextjs/SKILL.md",
+      "category": "other",
+      "size": 18417
+    },
+    {
+      "path": ".agents/skills/nextjs/overlay.yaml",
+      "category": "configuration",
+      "size": 14486
+    },
+    {
+      "path": ".agents/skills/nextjs/references/app-router-files.md",
+      "category": "other",
+      "size": 2704
+    },
+    {
+      "path": ".agents/skills/nextjs/references/async-patterns.md",
+      "category": "other",
+      "size": 1751
+    },
+    {
+      "path": ".agents/skills/nextjs/references/bundling.md",
+      "category": "other",
+      "size": 4636
+    },
+    {
+      "path": ".agents/skills/nextjs/references/data-patterns.md",
+      "category": "other",
+      "size": 6984
+    },
+    {
+      "path": ".agents/skills/nextjs/references/debug-tricks.md",
+      "category": "other",
+      "size": 3058
+    },
+    {
+      "path": ".agents/skills/nextjs/references/directives.md",
+      "category": "other",
+      "size": 1549
+    },
+    {
+      "path": ".agents/skills/nextjs/references/error-handling.md",
+      "category": "other",
+      "size": 4963
+    },
+    {
+      "path": ".agents/skills/nextjs/references/file-conventions.md",
+      "category": "other",
+      "size": 3604
+    },
+    {
+      "path": ".agents/skills/nextjs/references/font.md",
+      "category": "other",
+      "size": 5441
+    },
+    {
+      "path": ".agents/skills/nextjs/references/functions.md",
+      "category": "other",
+      "size": 4496
+    },
+    {
+      "path": ".agents/skills/nextjs/references/hydration-error.md",
+      "category": "other",
+      "size": 1892
+    },
+    {
+      "path": ".agents/skills/nextjs/references/image.md",
+      "category": "other",
+      "size": 4055
+    },
+    {
+      "path": ".agents/skills/nextjs/references/metadata.md",
+      "category": "other",
+      "size": 7441
+    },
+    {
+      "path": ".agents/skills/nextjs/references/parallel-routes.md",
+      "category": "other",
+      "size": 7458
+    },
+    {
+      "path": ".agents/skills/nextjs/references/route-handlers.md",
+      "category": "other",
+      "size": 3390
+    },
+    {
+      "path": ".agents/skills/nextjs/references/rsc-boundaries.md",
+      "category": "other",
+      "size": 4468
+    },
+    {
+      "path": ".agents/skills/nextjs/references/runtime-selection.md",
+      "category": "other",
+      "size": 1024
+    },
+    {
+      "path": ".agents/skills/nextjs/references/scripts.md",
+      "category": "other",
+      "size": 3467
+    },
+    {
+      "path": ".agents/skills/nextjs/references/self-hosting.md",
+      "category": "other",
+      "size": 8705
+    },
+    {
+      "path": ".agents/skills/nextjs/references/suspense-boundaries.md",
+      "category": "other",
+      "size": 1433
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/SKILL.md",
+      "category": "other",
+      "size": 4157
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/app-router-files.md",
+      "category": "other",
+      "size": 2704
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/async-patterns.md",
+      "category": "other",
+      "size": 1751
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/bundling.md",
+      "category": "other",
+      "size": 4636
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/data-patterns.md",
+      "category": "other",
+      "size": 6984
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/debug-tricks.md",
+      "category": "other",
+      "size": 3058
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/directives.md",
+      "category": "other",
+      "size": 1549
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/error-handling.md",
+      "category": "other",
+      "size": 4963
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/file-conventions.md",
+      "category": "other",
+      "size": 3604
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/font.md",
+      "category": "other",
+      "size": 5441
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/functions.md",
+      "category": "other",
+      "size": 4496
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/hydration-error.md",
+      "category": "other",
+      "size": 1892
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/image.md",
+      "category": "other",
+      "size": 4055
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/metadata.md",
+      "category": "other",
+      "size": 7441
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/parallel-routes.md",
+      "category": "other",
+      "size": 7458
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/route-handlers.md",
+      "category": "other",
+      "size": 3390
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/rsc-boundaries.md",
+      "category": "other",
+      "size": 4468
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/runtime-selection.md",
+      "category": "other",
+      "size": 1024
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/scripts.md",
+      "category": "other",
+      "size": 3467
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/self-hosting.md",
+      "category": "other",
+      "size": 8705
+    },
+    {
+      "path": ".agents/skills/nextjs/upstream/references/suspense-boundaries.md",
+      "category": "other",
+      "size": 1433
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/SKILL.md",
+      "category": "other",
+      "size": 26609
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/authentication-flows.md",
+      "category": "other",
+      "size": 11231
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/authentication.md",
+      "category": "other",
+      "size": 31728
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/clock-mocking.md",
+      "category": "other",
+      "size": 10236
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/mobile-testing.md",
+      "category": "test",
+      "size": 11402
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/multi-context.md",
+      "category": "other",
+      "size": 8858
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/multi-user.md",
+      "category": "other",
+      "size": 11883
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/network-advanced.md",
+      "category": "other",
+      "size": 11558
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/advanced/third-party.md",
+      "category": "other",
+      "size": 12627
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/architecture/pom-vs-fixtures.md",
+      "category": "other",
+      "size": 11624
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/architecture/test-architecture.md",
+      "category": "test",
+      "size": 15208
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/architecture/when-to-mock.md",
+      "category": "other",
+      "size": 11729
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/browser-apis/browser-apis.md",
+      "category": "other",
+      "size": 11108
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/browser-apis/iframes.md",
+      "category": "other",
+      "size": 12037
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/browser-apis/service-workers.md",
+      "category": "other",
+      "size": 14317
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/browser-apis/websockets.md",
+      "category": "other",
+      "size": 11000
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/annotations.md",
+      "category": "other",
+      "size": 11288
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/assertions-waiting.md",
+      "category": "other",
+      "size": 9820
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/configuration.md",
+      "category": "other",
+      "size": 13063
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/fixtures-hooks.md",
+      "category": "other",
+      "size": 12219
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/global-setup.md",
+      "category": "other",
+      "size": 13319
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/locators.md",
+      "category": "other",
+      "size": 6770
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/page-object-model.md",
+      "category": "other",
+      "size": 8425
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/projects-dependencies.md",
+      "category": "other",
+      "size": 9402
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/test-data.md",
+      "category": "test",
+      "size": 12574
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/test-suite-structure.md",
+      "category": "test",
+      "size": 9911
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/core/test-tags.md",
+      "category": "test",
+      "size": 7378
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/debugging/console-errors.md",
+      "category": "other",
+      "size": 10513
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/debugging/debugging.md",
+      "category": "other",
+      "size": 15601
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/debugging/error-testing.md",
+      "category": "test",
+      "size": 10054
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/debugging/flaky-tests.md",
+      "category": "test",
+      "size": 15590
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/frameworks/angular.md",
+      "category": "other",
+      "size": 19136
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/frameworks/nextjs.md",
+      "category": "other",
+      "size": 13742
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/frameworks/react.md",
+      "category": "other",
+      "size": 18181
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/frameworks/vue.md",
+      "category": "other",
+      "size": 17579
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/ci-cd.md",
+      "category": "other",
+      "size": 10474
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/docker.md",
+      "category": "other",
+      "size": 6545
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/github-actions.md",
+      "category": "other",
+      "size": 13929
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/gitlab.md",
+      "category": "other",
+      "size": 11044
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/other-providers.md",
+      "category": "other",
+      "size": 14253
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/parallel-sharding.md",
+      "category": "other",
+      "size": 11950
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/performance.md",
+      "category": "other",
+      "size": 12320
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/reporting.md",
+      "category": "other",
+      "size": 10916
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/infrastructure-ci-cd/test-coverage.md",
+      "category": "test",
+      "size": 13222
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/accessibility.md",
+      "category": "other",
+      "size": 9535
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/api-testing.md",
+      "category": "test",
+      "size": 25646
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/browser-extensions.md",
+      "category": "other",
+      "size": 14332
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/canvas-webgl.md",
+      "category": "other",
+      "size": 13676
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/component-testing.md",
+      "category": "test",
+      "size": 12201
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/drag-drop.md",
+      "category": "other",
+      "size": 18700
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/electron.md",
+      "category": "other",
+      "size": 14021
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/file-operations.md",
+      "category": "other",
+      "size": 10824
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/file-upload-download.md",
+      "category": "other",
+      "size": 17795
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/forms-validation.md",
+      "category": "other",
+      "size": 22738
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/graphql-testing.md",
+      "category": "test",
+      "size": 9045
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/i18n.md",
+      "category": "other",
+      "size": 13642
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/performance-testing.md",
+      "category": "test",
+      "size": 13042
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/security-testing.md",
+      "category": "test",
+      "size": 12575
+    },
+    {
+      "path": ".agents/skills/playwright-best-practices/testing-patterns/visual-regression.md",
+      "category": "other",
+      "size": 18399
+    },
+    {
+      "path": ".agents/skills/playwright-cli/SKILL.md",
+      "category": "other",
+      "size": 13007
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/element-attributes.md",
+      "category": "other",
+      "size": 688
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/playwright-tests.md",
+      "category": "test",
+      "size": 1729
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/request-mocking.md",
+      "category": "other",
+      "size": 2269
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/running-code.md",
+      "category": "other",
+      "size": 5883
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/session-management.md",
+      "category": "other",
+      "size": 5896
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/storage-state.md",
+      "category": "other",
+      "size": 5473
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/test-generation.md",
+      "category": "test",
+      "size": 16547
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/tracing.md",
+      "category": "other",
+      "size": 3579
+    },
+    {
+      "path": ".agents/skills/playwright-cli/references/video-recording.md",
+      "category": "other",
+      "size": 5530
+    },
+    {
+      "path": ".agents/skills/shadcn/SKILL.md",
+      "category": "other",
+      "size": 17046
+    },
+    {
+      "path": ".agents/skills/shadcn/cli.md",
+      "category": "other",
+      "size": 16702
+    },
+    {
+      "path": ".agents/skills/shadcn/customization.md",
+      "category": "other",
+      "size": 6283
+    },
+    {
+      "path": ".agents/skills/shadcn/mcp.md",
+      "category": "other",
+      "size": 2479
+    },
+    {
+      "path": ".agents/skills/shadcn/agents/openai.yml",
+      "category": "configuration",
+      "size": 243
+    },
+    {
+      "path": ".agents/skills/shadcn/assets/shadcn-small.png",
+      "category": "other",
+      "size": 1049
+    },
+    {
+      "path": ".agents/skills/shadcn/assets/shadcn.png",
+      "category": "other",
+      "size": 3852
+    },
+    {
+      "path": ".agents/skills/shadcn/evals/evals.json",
+      "category": "configuration",
+      "size": 3165
+    },
+    {
+      "path": ".agents/skills/shadcn/rules/base-vs-radix.md",
+      "category": "other",
+      "size": 7260
+    },
+    {
+      "path": ".agents/skills/shadcn/rules/composition.md",
+      "category": "other",
+      "size": 4463
+    },
+    {
+      "path": ".agents/skills/shadcn/rules/forms.md",
+      "category": "other",
+      "size": 5049
+    },
+    {
+      "path": ".agents/skills/shadcn/rules/icons.md",
+      "category": "other",
+      "size": 2059
+    },
+    {
+      "path": ".agents/skills/shadcn/rules/styling.md",
+      "category": "other",
+      "size": 3957
+    },
+    {
+      "path": ".cursor/mcp.json",
+      "category": "configuration",
+      "size": 230
+    },
+    {
+      "path": ".cursor/plans/frontend_next.js_tickets_e026cfe9.plan.md",
+      "category": "other",
+      "size": 7391
+    },
+    {
+      "path": ".cursor/skills/bps-tc-automation/.gitkeep",
+      "category": "other",
+      "size": 0
+    },
+    {
+      "path": ".playwright/cli.config.json",
+      "category": "configuration",
+      "size": 48
+    },
+    {
+      "path": "automation/.gitignore",
+      "category": "other",
+      "size": 151
+    },
+    {
+      "path": "automation/package-lock.json",
+      "category": "configuration",
+      "size": 2973
+    },
+    {
+      "path": "automation/package.json",
+      "category": "manifest",
+      "size": 310
+    },
+    {
+      "path": "automation/playwright.config.ts",
+      "category": "source",
+      "size": 716
+    },
+    {
+      "path": "automation/knowledge/automation-maps/.gitkeep",
+      "category": "other",
+      "size": 0
+    },
+    {
+      "path": "automation/knowledge/framework/.gitkeep",
+      "category": "other",
+      "size": 0
+    },
+    {
+      "path": "automation/knowledge/templates/.gitkeep",
+      "category": "other",
+      "size": 0
+    },
+    {
+      "path": "automation/playwright-report/index.html",
+      "category": "other",
+      "size": 517543
+    },
+    {
+      "path": "automation/playwright-report/data/b914df0f43753f902ee3a549b8488cf840c71e8a.zip",
+      "category": "other",
+      "size": 1653057
+    },
+    {
+      "path": "automation/playwright-report/trace/codeMirrorModule.-QdMvsKi.css",
+      "category": "other",
+      "size": 6251
+    },
+    {
+      "path": "automation/playwright-report/trace/codicon.DCmgc-ay.ttf",
+      "category": "other",
+      "size": 80340
+    },
+    {
+      "path": "automation/playwright-report/trace/defaultSettingsView.BLFoOugd.css",
+      "category": "other",
+      "size": 105310
+    },
+    {
+      "path": "automation/playwright-report/trace/index.B_TqY17P.css",
+      "category": "other",
+      "size": 2055
+    },
+    {
+      "path": "automation/playwright-report/trace/index.KZ4wOW1K.js",
+      "category": "source",
+      "size": 6566
+    },
+    {
+      "path": "automation/playwright-report/trace/index.html",
+      "category": "other",
+      "size": 2363
+    },
+    {
+      "path": "automation/playwright-report/trace/manifest.webmanifest",
+      "category": "other",
+      "size": 429
+    },
+    {
+      "path": "automation/playwright-report/trace/playwright-logo.svg",
+      "category": "other",
+      "size": 5033
+    },
+    {
+      "path": "automation/playwright-report/trace/snapshot.B_Jk1wbt.js",
+      "category": "source",
+      "size": 650
+    },
+    {
+      "path": "automation/playwright-report/trace/snapshot.html",
+      "category": "other",
+      "size": 389
+    },
+    {
+      "path": "automation/playwright-report/trace/sw.bundle.js",
+      "category": "source",
+      "size": 93459
+    },
+    {
+      "path": "automation/playwright-report/trace/uiMode.C7UW1sC9.css",
+      "category": "other",
+      "size": 54341
+    },
+    {
+      "path": "automation/playwright-report/trace/uiMode.Dzuouizj.js",
+      "category": "source",
+      "size": 37932
+    },
+    {
+      "path": "automation/playwright-report/trace/uiMode.html",
+      "category": "other",
+      "size": 727
+    },
+    {
+      "path": "automation/playwright-report/trace/xtermModule.kHJ-D0s7.css",
+      "category": "other",
+      "size": 2853
+    },
+    {
+      "path": "automation/playwright-report/trace/assets/codeMirrorModule-rXmQmLUY.js",
+      "category": "source",
+      "size": 307393
+    },
+    {
+      "path": "automation/playwright-report/trace/assets/defaultSettingsView-B-dXF5JN.js",
+      "category": "source",
+      "size": 643184
+    },
+    {
+      "path": "automation/playwright-report/trace/assets/urlMatch-L3liM589.js",
+      "category": "source",
+      "size": 2510
+    },
+    {
+      "path": "automation/src/pages/LoginPage.ts",
+      "category": "source",
+      "size": 577
+    },
+    {
+      "path": "automation/storage-states/standard.json",
+      "category": "configuration",
+      "size": 432
+    },
+    {
+      "path": "automation/test-results/auth.setup.ts-authenticate-as-Ana-setup/trace.zip",
+      "category": "other",
+      "size": 1566514
+    },
+    {
+      "path": "automation/test-results/auth.setup.ts-authenticate-as-Romina-setup/trace.zip",
+      "category": "other",
+      "size": 1653057
+    },
+    {
+      "path": "automation/test-results/dashboard-authenticated-opens-Panel-on-dashboard-chromium/trace.zip",
+      "category": "other",
+      "size": 1135690
+    },
+    {
+      "path": "automation/tests/auth.setup.ts",
+      "category": "test",
+      "size": 498
+    },
+    {
+      "path": "automation/tests/dashboard-authenticated.spec.ts",
+      "category": "test",
+      "size": 377
+    },
+    {
+      "path": "backend/.env",
+      "category": "other",
+      "size": 72
+    },
+    {
+      "path": "backend/package-lock.json",
+      "category": "configuration",
+      "size": 69751
+    },
+    {
+      "path": "backend/package.json",
+      "category": "manifest",
+      "size": 879
+    },
+    {
+      "path": "backend/prisma.config.ts",
+      "category": "source",
+      "size": 388
+    },
+    {
+      "path": "backend/prisma/dev.db",
+      "category": "other",
+      "size": 106496
+    },
+    {
+      "path": "backend/prisma/schema.prisma",
+      "category": "other",
+      "size": 4134
+    },
+    {
+      "path": "backend/prisma/seed-manual-demo.js",
+      "category": "source",
+      "size": 9276
+    },
+    {
+      "path": "backend/prisma/seed.js",
+      "category": "source",
+      "size": 1839
+    },
+    {
+      "path": "backend/prisma/migrations/migration_lock.toml",
+      "category": "configuration",
+      "size": 124
+    },
+    {
+      "path": "backend/prisma/migrations/20260401125301_init/migration.sql",
+      "category": "database",
+      "size": 4329
+    },
+    {
+      "path": "backend/prisma/migrations/20260401152659_remove_activity_log/migration.sql",
+      "category": "database",
+      "size": 235
+    },
+    {
+      "path": "backend/prisma/migrations/20260731131425_activity_log/migration.sql",
+      "category": "database",
+      "size": 649
+    },
+    {
+      "path": "backend/src/app.js",
+      "category": "source",
+      "size": 1089
+    },
+    {
+      "path": "backend/src/server.js",
+      "category": "source",
+      "size": 376
+    },
+    {
+      "path": "backend/src/docs/openapi.js",
+      "category": "documentation",
+      "size": 11824
+    },
+    {
+      "path": "backend/src/modules/auth/auth.repository.js",
+      "category": "source",
+      "size": 298
+    },
+    {
+      "path": "backend/src/modules/auth/auth.routes.js",
+      "category": "source",
+      "size": 798
+    },
+    {
+      "path": "backend/src/modules/auth/auth.schemas.js",
+      "category": "source",
+      "size": 731
+    },
+    {
+      "path": "backend/src/modules/auth/auth.service.js",
+      "category": "source",
+      "size": 1064
+    },
+    {
+      "path": "backend/src/modules/comments/comments.repository.js",
+      "category": "source",
+      "size": 1006
+    },
+    {
+      "path": "backend/src/modules/comments/comments.routes.js",
+      "category": "source",
+      "size": 1431
+    },
+    {
+      "path": "backend/src/modules/comments/comments.schemas.js",
+      "category": "source",
+      "size": 997
+    },
+    {
+      "path": "backend/src/modules/comments/comments.service.js",
+      "category": "source",
+      "size": 2135
+    },
+    {
+      "path": "backend/src/modules/issues/issues.repository.js",
+      "category": "source",
+      "size": 2532
+    },
+    {
+      "path": "backend/src/modules/issues/issues.routes.js",
+      "category": "source",
+      "size": 2487
+    },
+    {
+      "path": "backend/src/modules/issues/issues.schemas.js",
+      "category": "source",
+      "size": 2519
+    },
+    {
+      "path": "backend/src/modules/issues/issues.service.js",
+      "category": "source",
+      "size": 8321
+    },
+    {
+      "path": "backend/src/modules/projects/projects.repository.js",
+      "category": "source",
+      "size": 2394
+    },
+    {
+      "path": "backend/src/modules/projects/projects.routes.js",
+      "category": "source",
+      "size": 2134
+    },
+    {
+      "path": "backend/src/modules/projects/projects.schemas.js",
+      "category": "source",
+      "size": 1290
+    },
+    {
+      "path": "backend/src/modules/projects/projects.service.js",
+      "category": "source",
+      "size": 3116
+    },
+    {
+      "path": "backend/src/modules/search/search.routes.js",
+      "category": "source",
+      "size": 583
+    },
+    {
+      "path": "backend/src/modules/search/search.schemas.js",
+      "category": "source",
+      "size": 286
+    },
+    {
+      "path": "backend/src/modules/search/search.service.js",
+      "category": "source",
+      "size": 791
+    },
+    {
+      "path": "backend/src/shared/db/prisma.js",
+      "category": "source",
+      "size": 123
+    },
+    {
+      "path": "backend/src/shared/errors/httpError.js",
+      "category": "source",
+      "size": 170
+    },
+    {
+      "path": "backend/src/shared/middlewares/auth.js",
+      "category": "source",
+      "size": 879
+    },
+    {
+      "path": "backend/src/shared/middlewares/errorHandler.js",
+      "category": "source",
+      "size": 688
+    },
+    {
+      "path": "frontend/.env",
+      "category": "other",
+      "size": 126
+    },
+    {
+      "path": "frontend/.env.example",
+      "category": "other",
+      "size": 126
+    },
+    {
+      "path": "frontend/.gitignore",
+      "category": "other",
+      "size": 536
+    },
+    {
+      "path": "frontend/AGENTS.md",
+      "category": "other",
+      "size": 332
+    },
+    {
+      "path": "frontend/CLAUDE.md",
+      "category": "other",
+      "size": 12
+    },
+    {
+      "path": "frontend/README.md",
+      "category": "documentation",
+      "size": 1486
+    },
+    {
+      "path": "frontend/components.json",
+      "category": "configuration",
+      "size": 541
+    },
+    {
+      "path": "frontend/eslint.config.mjs",
+      "category": "other",
+      "size": 483
+    },
+    {
+      "path": "frontend/next-env.d.ts",
+      "category": "source",
+      "size": 257
+    },
+    {
+      "path": "frontend/next.config.ts",
+      "category": "source",
+      "size": 140
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "category": "configuration",
+      "size": 360757
+    },
+    {
+      "path": "frontend/package.json",
+      "category": "manifest",
+      "size": 959
+    },
+    {
+      "path": "frontend/postcss.config.mjs",
+      "category": "other",
+      "size": 101
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "category": "configuration",
+      "size": 700
+    },
+    {
+      "path": "frontend/tsconfig.tsbuildinfo",
+      "category": "other",
+      "size": 238846
+    },
+    {
+      "path": "frontend/app/favicon.ico",
+      "category": "other",
+      "size": 25931
+    },
+    {
+      "path": "frontend/app/globals.css",
+      "category": "other",
+      "size": 5280
+    },
+    {
+      "path": "frontend/app/layout.tsx",
+      "category": "source",
+      "size": 1396
+    },
+    {
+      "path": "frontend/app/page.tsx",
+      "category": "source",
+      "size": 1530
+    },
+    {
+      "path": "frontend/app/(app)/layout.tsx",
+      "category": "source",
+      "size": 895
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/page.tsx",
+      "category": "source",
+      "size": 4596
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/issues/page.tsx",
+      "category": "source",
+      "size": 1906
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/issues/new/page.tsx",
+      "category": "source",
+      "size": 551
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/issues/[issueId]/page.tsx",
+      "category": "source",
+      "size": 289
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/projects/page.tsx",
+      "category": "source",
+      "size": 791
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/projects/new/page.tsx",
+      "category": "source",
+      "size": 576
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/projects/[projectId]/page.tsx",
+      "category": "source",
+      "size": 307
+    },
+    {
+      "path": "frontend/app/(app)/dashboard/projects/[projectId]/board/page.tsx",
+      "category": "source",
+      "size": 281
+    },
+    {
+      "path": "frontend/app/(auth)/layout.tsx",
+      "category": "source",
+      "size": 857
+    },
+    {
+      "path": "frontend/app/(auth)/login/login-form.tsx",
+      "category": "source",
+      "size": 3761
+    },
+    {
+      "path": "frontend/app/(auth)/login/page.tsx",
+      "category": "source",
+      "size": 112
+    },
+    {
+      "path": "frontend/app/(auth)/register/page.tsx",
+      "category": "source",
+      "size": 124
+    },
+    {
+      "path": "frontend/app/(auth)/register/register-form.tsx",
+      "category": "source",
+      "size": 4401
+    },
+    {
+      "path": "frontend/components/app-shell.tsx",
+      "category": "source",
+      "size": 5600
+    },
+    {
+      "path": "frontend/components/confirm-delete-dialog.tsx",
+      "category": "source",
+      "size": 2295
+    },
+    {
+      "path": "frontend/components/discard-changes-dialog.tsx",
+      "category": "source",
+      "size": 1625
+    },
+    {
+      "path": "frontend/components/global-search.tsx",
+      "category": "source",
+      "size": 5701
+    },
+    {
+      "path": "frontend/components/home-nav.tsx",
+      "category": "source",
+      "size": 1039
+    },
+    {
+      "path": "frontend/components/mode-toggle.tsx",
+      "category": "source",
+      "size": 974
+    },
+    {
+      "path": "frontend/components/theme-provider.tsx",
+      "category": "source",
+      "size": 306
+    },
+    {
+      "path": "frontend/components/issues/create-issue-form.tsx",
+      "category": "source",
+      "size": 12140
+    },
+    {
+      "path": "frontend/components/issues/issue-activity.tsx",
+      "category": "source",
+      "size": 5684
+    },
+    {
+      "path": "frontend/components/issues/issue-comments.tsx",
+      "category": "source",
+      "size": 10709
+    },
+    {
+      "path": "frontend/components/issues/issue-detail-view.tsx",
+      "category": "source",
+      "size": 17210
+    },
+    {
+      "path": "frontend/components/issues/issue-labels-card.tsx",
+      "category": "source",
+      "size": 3304
+    },
+    {
+      "path": "frontend/components/issues/issues-list-skeleton.tsx",
+      "category": "source",
+      "size": 604
+    },
+    {
+      "path": "frontend/components/issues/issues-list-view.tsx",
+      "category": "source",
+      "size": 23940
+    },
+    {
+      "path": "frontend/components/issues/project-board-view.tsx",
+      "category": "source",
+      "size": 8329
+    },
+    {
+      "path": "frontend/components/projects/create-project-form.tsx",
+      "category": "source",
+      "size": 5484
+    },
+    {
+      "path": "frontend/components/projects/project-detail-view.tsx",
+      "category": "source",
+      "size": 12651
+    },
+    {
+      "path": "frontend/components/projects/project-labels-card.tsx",
+      "category": "source",
+      "size": 3857
+    },
+    {
+      "path": "frontend/components/projects/project-members-card.tsx",
+      "category": "source",
+      "size": 8040
+    },
+    {
+      "path": "frontend/components/projects/projects-list-skeleton.tsx",
+      "category": "source",
+      "size": 609
+    },
+    {
+      "path": "frontend/components/projects/projects-list-view.tsx",
+      "category": "source",
+      "size": 7306
+    },
+    {
+      "path": "frontend/components/ui/alert-dialog.tsx",
+      "category": "source",
+      "size": 5272
+    },
+    {
+      "path": "frontend/components/ui/badge.tsx",
+      "category": "source",
+      "size": 1076
+    },
+    {
+      "path": "frontend/components/ui/button.tsx",
+      "category": "source",
+      "size": 3255
+    },
+    {
+      "path": "frontend/components/ui/card.tsx",
+      "category": "source",
+      "size": 2799
+    },
+    {
+      "path": "frontend/components/ui/dialog.tsx",
+      "category": "source",
+      "size": 4075
+    },
+    {
+      "path": "frontend/components/ui/field.tsx",
+      "category": "source",
+      "size": 6268
+    },
+    {
+      "path": "frontend/components/ui/input.tsx",
+      "category": "source",
+      "size": 1060
+    },
+    {
+      "path": "frontend/components/ui/label.tsx",
+      "category": "source",
+      "size": 538
+    },
+    {
+      "path": "frontend/components/ui/select.tsx",
+      "category": "source",
+      "size": 6655
+    },
+    {
+      "path": "frontend/components/ui/separator.tsx",
+      "category": "source",
+      "size": 570
+    },
+    {
+      "path": "frontend/components/ui/sheet.tsx",
+      "category": "source",
+      "size": 4433
+    },
+    {
+      "path": "frontend/components/ui/sidebar.tsx",
+      "category": "source",
+      "size": 21684
+    },
+    {
+      "path": "frontend/components/ui/skeleton.tsx",
+      "category": "source",
+      "size": 288
+    },
+    {
+      "path": "frontend/components/ui/sonner.tsx",
+      "category": "source",
+      "size": 1226
+    },
+    {
+      "path": "frontend/components/ui/spinner.tsx",
+      "category": "source",
+      "size": 313
+    },
+    {
+      "path": "frontend/components/ui/switch.tsx",
+      "category": "source",
+      "size": 1707
+    },
+    {
+      "path": "frontend/components/ui/table.tsx",
+      "category": "source",
+      "size": 1775
+    },
+    {
+      "path": "frontend/components/ui/textarea.tsx",
+      "category": "source",
+      "size": 871
+    },
+    {
+      "path": "frontend/components/ui/tooltip.tsx",
+      "category": "source",
+      "size": 2846
+    },
+    {
+      "path": "frontend/hooks/use-mobile.ts",
+      "category": "source",
+      "size": 565
+    },
+    {
+      "path": "frontend/lib/config.ts",
+      "category": "source",
+      "size": 538
+    },
+    {
+      "path": "frontend/lib/labels.ts",
+      "category": "source",
+      "size": 1252
+    },
+    {
+      "path": "frontend/lib/utils.ts",
+      "category": "source",
+      "size": 172
+    },
+    {
+      "path": "frontend/lib/api/auth.ts",
+      "category": "source",
+      "size": 651
+    },
+    {
+      "path": "frontend/lib/api/client.ts",
+      "category": "source",
+      "size": 1637
+    },
+    {
+      "path": "frontend/lib/api/comments.ts",
+      "category": "source",
+      "size": 1453
+    },
+    {
+      "path": "frontend/lib/api/issues.ts",
+      "category": "source",
+      "size": 3927
+    },
+    {
+      "path": "frontend/lib/api/projects.ts",
+      "category": "source",
+      "size": 2656
+    },
+    {
+      "path": "frontend/lib/api/search.ts",
+      "category": "source",
+      "size": 384
+    },
+    {
+      "path": "frontend/lib/api/types.ts",
+      "category": "source",
+      "size": 3240
+    },
+    {
+      "path": "frontend/lib/auth/auth-provider.tsx",
+      "category": "source",
+      "size": 2969
+    },
+    {
+      "path": "frontend/lib/validations/auth.ts",
+      "category": "source",
+      "size": 508
+    },
+    {
+      "path": "frontend/lib/validations/issue.ts",
+      "category": "source",
+      "size": 983
+    },
+    {
+      "path": "frontend/lib/validations/project.ts",
+      "category": "source",
+      "size": 1024
+    },
+    {
+      "path": "frontend/public/file.svg",
+      "category": "other",
+      "size": 391
+    },
+    {
+      "path": "frontend/public/globe.svg",
+      "category": "other",
+      "size": 1035
+    },
+    {
+      "path": "frontend/public/next.svg",
+      "category": "other",
+      "size": 1375
+    },
+    {
+      "path": "frontend/public/vercel.svg",
+      "category": "other",
+      "size": 128
+    },
+    {
+      "path": "frontend/public/window.svg",
+      "category": "other",
+      "size": 385
+    },
+    {
+      "path": "performance/script.js",
+      "category": "source",
+      "size": 333
+    }
+  ]
+}
