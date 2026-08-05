@@ -36,7 +36,7 @@ En PowerShell:
 
 Cambiar a la rama del taller:
 
-  git checkout testing-1
+  git checkout testing-1_
 
 
 --------------------------------------------------------------------------------

@@ -14,14 +14,7 @@ Generar los casos de prueba del módulo Issues a partir de
 
 ## PRERREQUISITOS
 
-1. Backend levantado en http://localhost:3000
-2. Frontend levantado en http://localhost:3001
-3. Seeds aplicados:
-
-   * npm run prisma:seed
-   * npm run prisma:seed:manual
-4. Playwright instalado en `automation/`
-5. Usuario de sesión: [tester@bps.dev](mailto:tester@bps.dev)
+Tener levantado el sistema como se indica en el archivo INSTRUCCIONES.txt en la raíz del repositorio.
 
 ## PARTE A — GENERAR CASOS DE PRUEBA
 
