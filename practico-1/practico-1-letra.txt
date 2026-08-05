@@ -36,15 +36,24 @@ Tener levantado el sistema como se indica en el archivo INSTRUCCIONES.txt en la 
 [ ] Uso de Page Objects.
 [ ] El resultado esperado coincide con el caso manual.
 
+================================================================================
+ EJERCICIO EXTRA
+==========================
 
-## EJERCICIO EXTRA
+Ahora que ya generamos los casos de prueba y automatizamos uno de los flujos principales, debemos  explorar nuestro sistema para detectar errores y transformar los hallazgos en reportes claros y reproducibles.
+En este práctico deberán crear una skill que permita buscar bugs en la aplicación y ejecutarla para encontrar al menos uno. Luego, utilizarán la skill generate-qa-bug-reports para documentar el error encontrado mediante un reporte de bug completo.
 
-Si terminamos Partes A y B , como equipo de automatización
-ampliamos la cobertura a otro módulo del mismo producto.
+## OBJETIVO
+Crear y ejecutar una skill para detectar bugs y generar el reporte del error encontrado.
 
-Módulo elegido: PROJ — Proyectos 
+## PARTE A — ENCONTRAR UN BUG
 
-1. Con la skill generate-manual-test-cases, generar los casos de prueba
-   del modulo Proyectos (priorizar crear proyecto).
-2. Automatizarlo con la skill flujo-playwright-issue-tracker
+1. Crear una skill orientada a la exploración y detección de bugs.
+2. Ejecutar la skill sobre el Issue Tracker.
+3. Identificar y reproducir al menos un error.
 
+## PARTE B — REPORTAR EL BUG
+
+1. Utilizar la skill generate-qa-bug-reports.
+2. Generar el reporte del bug encontrado.
+3. Revisar que los pasos, el resultado esperado y el resultado obtenido sean claros.
