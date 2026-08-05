@@ -12,7 +12,7 @@ async function main() {
   await prisma.user.deleteMany();
 
   const ana = await prisma.user.create({
-    data: { email: "ana@workshop.dev", displayName: "Ana" },
+    data: { email: "ana@workshop.dev", displayName: "Ana QA" },
   });
   const leo = await prisma.user.create({
     data: { email: "leo@workshop.dev", displayName: "Leo" },

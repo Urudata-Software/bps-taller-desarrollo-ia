@@ -295,8 +295,8 @@ async function main() {
   await removePreviousDemoData();
 
   const currentUser = await upsertUser(
-    "rivanoff@urudatasoftware.com",
-    "Rivanoff",
+    "ana@workshop.dev",
+    "Ana QA",
   );
   const member = await upsertUser("qa.member@workshop.dev", "Martina QA");
   const secondOwner = await upsertUser(
