@@ -26,6 +26,9 @@ automation/.playwright-cli/
 .playwright/*
 !.playwright/cli.config.json
 
+# Codex / local agent inventory
+.codex/
+
 # next.js
 /.next/
 /out/
