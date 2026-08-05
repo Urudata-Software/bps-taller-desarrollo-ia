@@ -241,7 +241,7 @@ async function createSharedProject(currentUser, externalOwner) {
       name: "Shared Performance Lab",
       key: SHARED_PROJECT_KEY,
       description:
-        "Proyecto compartido donde Rivanoff es MEMBER para probar permisos de solo lectura.",
+        "Proyecto compartido donde Tester es MEMBER para probar permisos de solo lectura.",
       createdById: externalOwner.id,
       members: {
         create: [
@@ -295,8 +295,8 @@ async function main() {
   await removePreviousDemoData();
 
   const currentUser = await upsertUser(
-    "ana@workshop.dev",
-    "Ana QA",
+    "tester@bps.dev",
+    "Tester",
   );
   const member = await upsertUser("qa.member@workshop.dev", "Martina QA");
   const secondOwner = await upsertUser(
