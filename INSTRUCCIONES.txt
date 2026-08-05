@@ -1,0 +1,141 @@
+================================================================================
+  PRERREQUISITOS — Issue Tracker (taller desarrollo con IA)
+================================================================================
+
+Repo a clonar:
+  https://github.com/Urudata-Software/bps-taller-desarrollo-ia.git
+
+
+--------------------------------------------------------------------------------
+1) QUE HAY QUE INSTALAR
+--------------------------------------------------------------------------------
+
+Obligatorio para levantar la app (backend + frontend):
+
+  - Git
+      https://git-scm.com/download/win
+
+  - Node.js 20 LTS o 22 LTS (incluye npm)
+      https://nodejs.org
+      Verificar en PowerShell:
+        node -v
+        npm -v
+
+  - Un editor (recomendado: Cursor)
+      https://cursor.com
+
+
+--------------------------------------------------------------------------------
+2) CLONAR EL PROYECTO
+--------------------------------------------------------------------------------
+
+En PowerShell:
+
+  git clone https://github.com/Urudata-Software/bps-taller-desarrollo-ia.git
+  cd bps-taller-desarrollo-ia
+
+Cambiar a la rama del taller:
+
+  git checkout testing-1
+
+
+--------------------------------------------------------------------------------
+3) INSTALAR PLAYWRIGHT (despues de clonar)
+--------------------------------------------------------------------------------
+
+Desde la raiz del proyecto (carpeta bps-taller-desarrollo-ia):
+
+  cd automation
+  npm install
+  npx playwright install chromium
+
+
+--------------------------------------------------------------------------------
+4) PUERTOS (IMPORTANTE)
+--------------------------------------------------------------------------------
+
+  Backend (API):     http://localhost:3000
+  Swagger:           http://localhost:3000/swagger
+  Frontend (UI):     http://localhost:3001
+  Playwright baseURL: http://localhost:3001
+
+
+--------------------------------------------------------------------------------
+5) LEVANTAR BACKEND
+--------------------------------------------------------------------------------
+
+Desde la raiz del proyecto (carpeta bps-taller-desarrollo-ia), abrir una terminal PowerShell:
+
+  cd backend
+  Copy-Item .env.example .env
+  npm install
+  npm run prisma:migrate
+  npm run prisma:seed
+  npm run prisma:seed:manual
+  npm run dev
+
+Variables en backend/.env (la plantilla ya trae valores validos para local):
+
+  DATABASE_URL="file:./dev.db"
+  JWT_SECRET="dev-secret-local"
+  PORT=3000
+
+
+--------------------------------------------------------------------------------
+6) LEVANTAR FRONTEND
+--------------------------------------------------------------------------------
+
+Desde la raiz del proyecto (carpeta bps-taller-desarrollo-ia), abrir OTRA terminal PowerShell (dejar el backend corriendo):
+
+  cd frontend
+  Copy-Item .env.example .env
+  npm install
+  npx next dev -p 3001
+
+Abrir en el navegador:
+  http://localhost:3001
+
+Variable en frontend/.env:
+
+  NEXT_PUBLIC_API_URL=http://localhost:3000
+
+Si cambias el PORT del backend, actualiza tambien NEXT_PUBLIC_API_URL.
+
+
+--------------------------------------------------------------------------------
+7) CORRER TESTS PLAYWRIGHT
+--------------------------------------------------------------------------------
+
+Requisitos previos:
+  - Playwright instalado (paso 3)
+  - Backend arriba en el puerto 3000
+  - Frontend arriba en el puerto 3001
+
+En una TERCERA terminal:
+
+  cd automation
+  npm test
+
+--------------------------------------------------------------------------------
+8) PROBLEMAS FRECUENTES
+--------------------------------------------------------------------------------
+
+  "NEXT_PUBLIC_API_URL is not set"
+    -> Falta frontend/.env (copiar desde .env.example)
+
+  Puerto 3000 ocupado
+    -> Cerra otra API/Node, o cambia PORT en backend/.env y actualiza
+       NEXT_PUBLIC_API_URL en frontend/.env
+
+  Frontend en 3000 en vez de 3001
+    -> Usa: npx next dev -p 3001
+       (Playwright espera la UI en 3001)
+
+  Playwright no encuentra el browser / error de executable
+    -> Ejecutar de nuevo en esa PC:
+       cd automation
+       npx playwright install chromium
+
+  Login de tests falla
+    -> Correr: npm run prisma:seed:manual en backend
+       Usuario de setup Playwright: tester@bps.dev
