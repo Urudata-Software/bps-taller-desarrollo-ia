@@ -1,0 +1,57 @@
+
+================================================================================
+PRÁCTICO 1 — MÓDULO ISSUES
+==========================
+
+Somos una empresa que desarrolla y mantiene un Issue Tracker. Como equipo de automatización de QA, queremos partir de la documentación funcional del producto y llegar hasta un test automatizado que se ejecute de forma independiente, reduciendo el tiempo entre “está documentado” y “está cubierto por una prueba”.
+
+En este práctico trabajaremos con el módulo Issues: generaremos sus casos de prueba a partir de la documentación funcional y automatizaremos el caso “Crear issue”.
+
+## OBJETIVO
+
+Generar los casos de prueba del módulo Issues a partir de
+`practico-1/modulos-funcionales.md` y automatizar el caso “Crear issue”.
+
+## PRERREQUISITOS
+
+1. Backend levantado en http://localhost:3000
+2. Frontend levantado en http://localhost:3001
+3. Seeds aplicados:
+
+   * npm run prisma:seed
+   * npm run prisma:seed:manual
+4. Playwright instalado en `automation/`
+5. Usuario de sesión: [tester@bps.dev](mailto:tester@bps.dev)
+
+## PARTE A — GENERAR CASOS DE PRUEBA
+
+1. Usar la skill `generate-manual-test-cases`.
+2. Generar los casos de prueba del módulo Issues.
+
+## PARTE B — AUTOMATIZAR “CREAR ISSUE”
+
+1. Seleccionar el caso de prueba “Crear issue”.
+2. Usar la skill `flujo-playwright-issue-tracker`.
+3. Revisar y aprobar el Automation Map.
+4. Implementar el test con Playwright.
+
+## CRITERIOS DE ACEPTACIÓN
+
+[ ] Plantilla del caso de prueba completa.
+[ ] Automation Map revisado y aprobado antes de implementar.
+[ ] Spec creado con el formato `CP-###-<slug>.spec.ts`.
+[ ] Uso de Page Objects.
+[ ] El resultado esperado coincide con el caso manual.
+
+
+## EJERCICIO EXTRA
+
+Si terminamos Partes A y B , como equipo de automatización
+ampliamos la cobertura a otro módulo del mismo producto.
+
+Módulo elegido: PROJ — Proyectos 
+
+1. Con la skill generate-manual-test-cases, generar los casos de prueba
+   del modulo Proyectos (priorizar crear proyecto).
+2. Automatizarlo con la skill flujo-playwright-issue-tracker
+
