@@ -8,7 +8,7 @@ Separate manual QA execution instructions from technical traceability informatio
 
 Manual-facing sections must be understandable by a QA analyst who has not read the code. Do not include class names, method names, endpoint paths, enum names, permission keys, validator names, database fields, or internal implementation details inside manual execution steps unless those names are visible to the user in the application.
 
-Keep all source-code evidence and implementation details inside `Technical Traceability`, `Justification`, or `Evidence Gaps`.
+Keep all source-code evidence and implementation details inside `Technical Traceability` or `Justification`.
 
 ## Markdown Deliverable
 
@@ -23,7 +23,7 @@ Create the complete analysis and all generated test cases in a Markdown (`.md`) 
 
 ## Language Rule
 
-Use the language of the user's request for all human-facing text, headings, labels, priorities, summaries, steps, expected results, justifications, and evidence gap descriptions.
+Use the language of the user's request for all human-facing text, headings, labels, priorities, summaries, steps, expected results, and justifications.
 
 For Spanish requests, write the test case structure in Spanish and use Spanish priority values: `Alta`, `Media`, or `Baja`.
 
@@ -49,7 +49,6 @@ For Spanish requests, use these labels/headings:
 - `Validations Detected` -> `Validaciones detectadas`
 - `States Detected` -> `Estados detectados`
 - `Justification` -> `Justificacion`
-- `Evidence Gaps` -> `Brechas de evidencia`
 
 ## Required Pre-Case Analysis
 
@@ -144,10 +143,6 @@ States Detected:
 ### Justification
 
 Explain why this test case exists based on the code.
-
-### Evidence Gaps
-
-List any uncertainty or missing evidence.
 ```
 
 Every test case must include:
@@ -163,7 +158,6 @@ Every test case must include:
 - **Expected Result**.
 - **Technical Traceability** with frontend evidence, backend evidence, related methods/endpoints, business rules, permissions, validations, and states.
 - **Justification**.
-- **Evidence Gaps**. Write `None identified from the analyzed code` only when there is no uncertainty.
 
 ## Manual Execution Rules
 
@@ -186,7 +180,7 @@ Do not add cleanup, teardown, reset, deletion, or restoration steps to a test ca
 If navigation evidence is partial:
 
 - Use the discovered route path only when a menu link is not present.
-- Mark the missing menu evidence in `Evidence Gaps`.
+- Note the missing menu link in `Justification` if needed.
 - Do not invent menu names.
 
 ## Technical Traceability Rules

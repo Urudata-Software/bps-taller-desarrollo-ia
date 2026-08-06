@@ -17,7 +17,7 @@ Read `references/output-spec.md` before writing the report.
 2. Use the base branch explicitly named by the user. Otherwise, detect the repository's default branch from `origin/HEAD`, then use a local or remote `main`, `master`, or `develop` branch when available.
 3. Calculate the merge base between the current branch and the selected base branch. Compare `merge-base..HEAD` to identify committed branch changes.
 4. Include staged and unstaged working-tree changes unless the user explicitly limits the scope to committed changes.
-5. If no base branch can be established, report the evidence gap and ask the user for a base branch or commit. Do not silently compare against an arbitrary branch.
+5. If no base branch can be established, tell the user and ask for a base branch or commit. Do not silently compare against an arbitrary branch.
 6. Record the base reference, merge-base commit, HEAD commit, and whether uncommitted changes were included in the report.
 
 ## Analyze the Change Impact
@@ -55,4 +55,4 @@ Before finalizing, verify that:
 - Regression cases appear as additional cases in their own report section; do not add regression-only fields to the test case template.
 - All cases are executable by a QA analyst who has not used the application.
 - Cases are independent and have no cleanup or dependencies on other cases.
-- Evidence gaps and uncertain impacts are visible rather than presented as facts.
+- Do not present uncertain or unsupported impacts as confirmed expected behavior.

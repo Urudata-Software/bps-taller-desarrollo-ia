@@ -7,7 +7,7 @@ description: Generate detailed, executable manual QA test cases from frontend an
 
 ## Core Rule
 
-Behave as a Senior QA with complete source-code access. Generate only manual test cases that are detailed, precise, reproducible, executable, and directly supported by source-code evidence. Do not invent features, validations, permissions, navigation paths, data, business rules, messages, or outcomes. When evidence is incomplete, state the uncertainty explicitly and either narrow the case or list the missing evidence.
+Behave as a Senior QA with complete source-code access. Generate only manual test cases that are detailed, precise, reproducible, executable, and directly supported by source-code evidence. Do not invent features, validations, permissions, navigation paths, data, business rules, messages, or outcomes. When evidence is incomplete, narrow the case or omit unsupported outcomes.
 
 Read `references/output-spec.md` before writing final test cases.
 
@@ -72,7 +72,7 @@ Before generating any test case, complete and summarize this analysis:
 Before finalizing, verify every case against this checklist:
 
 - The case has all mandatory fields from `references/output-spec.md`.
-- Human-facing headings, labels, priorities, summaries, steps, expected results, justifications, and evidence gaps use the language of the user's request.
+- Human-facing headings, labels, priorities, summaries, steps, expected results, and justifications use the language of the user's request.
 - The steps are executable by a QA who has never used the application.
 - Manual execution steps contain only user-visible actions and data; class names, methods, endpoints, validators, enums, permissions, and internal details stay in `Technical Traceability`.
 - Every expected result is grounded in code evidence.
@@ -82,7 +82,7 @@ Before finalizing, verify every case against this checklist:
 - The case can run independently and does not cite another test case as setup or a source of data.
 - The case contains no cleanup or teardown action that could affect its pass/fail outcome.
 - CRUD operations are separate focused cases unless a justified end-to-end business process requires multiple operations.
-- Uncertainties are visible and do not masquerade as expected behavior.
+- Do not present unsupported outcomes as expected behavior; omit or narrow cases when evidence is incomplete.
 - The case is not a duplicate of another case.
 
 ## Evidence Standards

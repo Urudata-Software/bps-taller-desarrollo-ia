@@ -2,7 +2,7 @@
 
 ## Language Rule
 
-Use the language of the user's request for all human-facing headings, labels, summaries, priorities, manual steps, expected results, justifications, and evidence gaps. For Spanish, use `Alta`, `Media`, and `Baja` for priority. Do not translate technical identifiers such as file paths, symbols, class names, methods, endpoints, enum values, configuration keys, database fields, package names, or literal UI labels.
+Use the language of the user's request for all human-facing headings, labels, summaries, priorities, manual steps, expected results, and justifications. For Spanish, use `Alta`, `Media`, and `Baja` for priority. Do not translate technical identifiers such as file paths, symbols, class names, methods, endpoints, enum values, configuration keys, database fields, package names, or literal UI labels.
 
 ## Markdown Deliverable
 
@@ -38,10 +38,6 @@ Write these sections before the cases:
 
 - List the existing behaviors that require additional regression cases.
 - For each behavior, state the changed dependency or impact path and source-code evidence.
-
-## Evidence Gaps
-
-- ...
 ```
 
 Then write test cases under these two sections:
@@ -117,10 +113,6 @@ States Detected:
 ### Justification
 
 Explain why the change or impact path requires this case.
-
-### Evidence Gaps
-
-List uncertainty or missing evidence. Write `None identified from the analyzed code` only when none exists.
 ```
 
 ## Case Rules
