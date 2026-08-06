@@ -1,6 +1,6 @@
 ---
 name: generate-change-test-cases
-description: Generate detailed, executable manual QA test cases from the code changes in the current Git branch, including targeted implementation or fix coverage and evidence-based regression coverage. Use when Codex must compare a branch, commits, pull request, staged changes, or working-tree changes against a base branch; inspect changed frontend and backend code plus affected callers and dependencies; and produce a traceable Markdown test report for what changed and what else should be tested to detect regressions.
+description: Generate detailed, executable manual QA test cases from the code changes in the current Git branch, including targeted implementation or fix coverage and evidence-based regression coverage. Use when comparing a branch, commits, pull request, staged changes, or working-tree changes against a base branch; inspecting changed frontend and backend code plus affected callers and dependencies; and producing a traceable Markdown test report for what changed and what else should be tested to detect regressions.
 ---
 
 # Generate Change Test Cases

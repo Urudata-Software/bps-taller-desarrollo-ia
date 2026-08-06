@@ -1,6 +1,6 @@
 ---
 name: generate-manual-test-cases
-description: Generate detailed, executable manual QA test cases from frontend and backend source code analysis. Use when Codex must behave as a Senior QA with source-code access and inspect an application's routes, pages, components, forms, API calls, controllers, services, repositories, models, database constraints, validations, permissions, enums, states, configurations, domain rules, dependencies, navigation flows, and complete business processes to produce traceable Markdown manual test cases, including positive, negative, validation, permission, edge, regression, end-to-end, and business-rule scenarios.
+description: Generate detailed, executable manual QA test cases from frontend and backend source code analysis. Use when behaving as a Senior QA with source-code access to inspect an application's routes, pages, components, forms, API calls, controllers, services, repositories, models, database constraints, validations, permissions, enums, states, configurations, domain rules, dependencies, navigation flows, and complete business processes to produce traceable Markdown manual test cases, including positive, negative, validation, permission, edge, regression, end-to-end, and business-rule scenarios.
 ---
 
 # Generate Manual Test Cases

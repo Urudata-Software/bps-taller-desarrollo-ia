@@ -4,6 +4,30 @@
 
 Use the language of the user's request for all human-facing headings, labels, summaries, priorities, manual steps, expected results, and justifications. For Spanish, use `Alta`, `Media`, and `Baja` for priority. Do not translate technical identifiers such as file paths, symbols, class names, methods, endpoints, enum values, configuration keys, database fields, package names, or literal UI labels.
 
+For Spanish requests, use these labels/headings:
+
+- `Priority` -> `Prioridad`
+- `Module` -> `Módulo`
+- `Functional Summary` -> `Resumen funcional`
+- `Preconditions` -> `Precondiciones`
+- `Test Data` -> `Datos de prueba`
+- `Manual Execution Steps` -> `Pasos de ejecución manual`
+- `Expected Result` -> `Resultado esperado`
+- `Technical Traceability` -> `Trazabilidad técnica`
+- `Frontend Evidence` -> `Evidencia frontend`
+- `Backend Evidence` -> `Evidencia backend`
+- `Related Methods / Endpoints` -> `Métodos / Endpoints relacionados`
+- `Business Rules Detected` -> `Reglas de negocio detectadas`
+- `Permissions Detected` -> `Permisos detectados`
+- `Validations Detected` -> `Validaciones detectadas`
+- `States Detected` -> `Estados detectados`
+- `Justification` -> `Justificación`
+- `Git Comparison` -> `Comparación Git`
+- `Change Analysis Summary` -> `Resumen del análisis del cambio`
+- `Regression Test Scope` -> `Alcance de pruebas de regresión`
+- `Test Cases for Changed Behavior` -> `Casos de prueba del comportamiento cambiado`
+- `Additional Regression Test Cases` -> `Casos adicionales de regresión`
+
 ## Markdown Deliverable
 
 Create one Markdown report in the user-requested location. If none is specified, write it in the current workspace.

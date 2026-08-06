@@ -34,21 +34,21 @@ Do not translate technical identifiers such as file paths, class names, method n
 For Spanish requests, use these labels/headings:
 
 - `Priority` -> `Prioridad`
-- `Module` -> `Modulo`
+- `Module` -> `Módulo`
 - `Functional Summary` -> `Resumen funcional`
 - `Preconditions` -> `Precondiciones`
 - `Test Data` -> `Datos de prueba`
-- `Manual Execution Steps` -> `Pasos de ejecucion manual`
+- `Manual Execution Steps` -> `Pasos de ejecución manual`
 - `Expected Result` -> `Resultado esperado`
-- `Technical Traceability` -> `Trazabilidad tecnica`
+- `Technical Traceability` -> `Trazabilidad técnica`
 - `Frontend Evidence` -> `Evidencia frontend`
 - `Backend Evidence` -> `Evidencia backend`
-- `Related Methods / Endpoints` -> `Metodos / Endpoints relacionados`
+- `Related Methods / Endpoints` -> `Métodos / Endpoints relacionados`
 - `Business Rules Detected` -> `Reglas de negocio detectadas`
 - `Permissions Detected` -> `Permisos detectados`
 - `Validations Detected` -> `Validaciones detectadas`
 - `States Detected` -> `Estados detectados`
-- `Justification` -> `Justificacion`
+- `Justification` -> `Justificación`
 
 ## Required Pre-Case Analysis
 
