@@ -18,7 +18,7 @@ No inventar módulos. Si el caso cruza varios, elegir el módulo principal bajo 
 
 Definir un procedimiento único, repetible y controlado para transformar cualquier caso de prueba manual aprobado por QA en una automatización Playwright bajo `automation/`.
 
-Para cada nuevo caso solamente cambian: ID (`CP-###`), objetivo, **módulo (ID del catálogo)**, funcionalidad, precondiciones, datos, recorrido, validaciones, limpieza y estrategia de datos.
+Para cada nuevo caso solamente cambian: ID (`CP-###`), objetivo, **módulo (ID del catálogo)**, funcionalidad, precondiciones, datos, recorrido, validaciones y estrategia de datos. El restore de BD antes de cada ejecución es una política fija, no una decisión por caso.
 
 No se deben diseñar instrucciones diferentes por caso ni permitir que el agente improvise el proceso.
 
@@ -49,7 +49,7 @@ No se requiere confirmación humana entre etapas 1–4 ni entre 6–7, salvo blo
 
 ## 3. Roles
 
-**QA manual:** selecciona el caso, completa el **1 — Preparación del caso de prueba** (plantilla + módulo + estrategia de datos + limpieza), resuelve el **2 — Aclaración funcional** si aplica, confirma seeds/precondiciones cuando no hay restore automático.
+**QA manual:** selecciona el caso, completa el **1 — Preparación del caso de prueba** (plantilla + módulo + estrategia de datos), resuelve el **2 — Aclaración funcional** si aplica y garantiza el restore de BD antes de cada ejecución con los seeds/precondiciones requeridos.
 
 **Agente:** interpreta, verifica condiciones técnicas, revisa framework focalizado, explora UI, diseña Automation Map, implementa, ejecuta una corrida y corrige fallos técnicos.
 
@@ -69,11 +69,11 @@ No se requiere confirmación humana entre etapas 1–4 ni entre 6–7, salvo blo
 
 ## 5. Criterios de entrada (1 — Preparación del caso de prueba)
 
-Mínimo en plantilla: ID (`CP-###`), título, aplicación, **módulo (ID del catálogo)**, funcionalidad, objetivo, precondiciones, datos, **estrategia de datos**, pasos, resultado esperado, limpieza, seed si aplica. Pistas técnicas recomendadas (pueden basarse en la evidencia del catálogo para ese módulo).
+Mínimo en plantilla: ID (`CP-###`), título, aplicación, **módulo (ID del catálogo)**, funcionalidad, objetivo, precondiciones, datos, **estrategia de datos**, pasos y resultado esperado. Pistas técnicas recomendadas (pueden basarse en la evidencia del catálogo para ese módulo). No preguntar ni comentar sobre limpieza, seeds, post-seed o restore: el restore antes de cada ejecución, con ambos seeds (`prisma:seed` → `prisma:seed:manual`), se asume siempre. Si falta un dato funcional, preguntar por su valor exacto (por ejemplo, nombre del proyecto, título del issue o texto de búsqueda), sin inferirlo desde el seed.
 
 En **1 — Preparación del caso de prueba** / Etapa 1 el agente puede consultar `docs/catalogo-modulos-funcionales.md` (y opcionalmente `docs/modules/<id>.md`) **solo** para asignar el módulo correcto y proponer pistas; no reemplaza la exploración observada ni autoriza analizar todo `frontend/`/`backend/`.
 
-También: ambiente accesible, frontend+backend disponibles, usuario/seed válidos, estado de datos definido.
+También: ambiente accesible, frontend+backend disponibles, usuario de setup válido, estado de datos definido (restore con ambos seeds).
 
 ### Asistencia de 1 — Preparación del caso de prueba por el agente
 
@@ -95,13 +95,13 @@ No Etapas 1–5, no browser/CLI, no mapa, no código.
 
 Perspectiva **solo funcional**. Sin selectores, fixtures ni comandos.
 
-Salida: objetivo, módulo, precondiciones, datos de negocio, acciones, validaciones observables, limpieza funcional, ambigüedades.
+Salida: objetivo, módulo, precondiciones, estado esperado después del restore, datos de negocio, acciones, validaciones observables y ambigüedades.
 
 Si hay ambigüedades bloqueantes → **2 — Aclaración funcional**. Si no → Etapa 2.
 
 ### Etapa 2 — Confirmar condiciones técnicas
 
-Verificar: ambiente, app en `baseURL`, auth/`storageState`, permisos del usuario de setup, precondiciones/seed.
+Verificar: ambiente, app en `baseURL`, auth/`storageState`, permisos del usuario de setup, precondiciones del estado base.
 
 Herramientas: smoke del módulo de referencia o setup; ver config operativa.
 
@@ -121,7 +121,7 @@ No analizar todo el repo. No abrir producto no citado. No refactorizar auth salv
 
 Desde sesión autenticada (`state-load`). Seguir **Protocolo CLI** de la config operativa (vías A/B/C, budgets, salida mínima).
 
-UI observada prevalece sobre pistas de código. **Sin restore de BD:** documentar residuos; preferir datos únicos.
+UI observada prevalece sobre pistas de código. Si la exploración modifica datos, documentarlo y exigir el restore de BD antes de ejecutar el test.
 
 No implementar el test en esta etapa.
 
@@ -134,7 +134,7 @@ Contrato técnico antes de código. Contenido obligatorio:
 - Recorrido (acción funcional → Playwright → locator → resultado inmediato)
 - Reutilización / componentes nuevos
 - Validaciones
-- Limpieza (crítica: sin restore automático)
+- Restore de BD entre ejecuciones (política obligatoria: `prisma:seed` → `prisma:seed:manual`)
 - Riesgos
 
 **Ubicación:**
@@ -169,15 +169,28 @@ Locators preferidos: `getByRole` → `getByLabel` → `getByPlaceholder` → `ge
 2. Agente: **una** corrida `--retries=0 --workers=1`.
 3. QA: **3** corridas consecutivas manuales para el **4 — Cierre del caso**.
 
-Estado entre corridas debe ser funcionalmente equivalente (cleanup, datos únicos o re-seed).
+Antes de cada corrida, QA/el ambiente debe realizar el restore obligatorio de BD para recuperar el estado inicial definido.
 
 Clasificar fallos: test / ambiente / precondición / auth / defecto de producto / expected distinto / flakiness.
 
 Tope: **3 ciclos** de corrección técnica. Defecto funcional → detenerse; el test debe fallar.
 
+**Salida obligatoria al cerrar Etapas 6–7** (mensaje al usuario):
+
+1. Archivos tocados (spec, POM y demás paths del caso).
+2. Resultado de la corrida del agente (pass/fail + resumen breve si hubo corrección).
+3. Comando listo para copiar, con el path real del spec (ver config operativa — Ejecución individual):
+
+```bash
+cd automation
+npx playwright test tests/<modulo>/<ID>-<slug-descriptivo>.spec.ts --project=chromium --retries=0 --workers=1
+```
+
+QA usa ese mismo comando para las 3 corridas del **4 — Cierre del caso**. No omitirlo.
+
 ### Etapa 8 — Cierre del caso (4)
 
-Checklist: corresponde al caso, módulo/alcance, datos, independencia, auth, locators, validaciones, limpieza, sin secretos, 3/3 QA, mapa alineado.
+Checklist: corresponde al caso, módulo/alcance, datos, independencia, auth, locators, validaciones, restore entre ejecuciones, sin secretos, 3/3 QA, mapa alineado.
 
 Estados: `APROBADO` | `APROBADO CON OBSERVACIONES` | `RECHAZADO` | `BLOQUEADO`.
 
@@ -200,22 +213,25 @@ Estados: `APROBADO` | `APROBADO CON OBSERVACIONES` | `RECHAZADO` | `BLOQUEADO`.
 
 **Detenerse cuando:** no autentica; ambiente caído; falta precondición; UI contradice el caso; defecto funcional; fuera de alcance; sin validación observable; mapa listo (**3 — Revisión del plan de automatización**); tope de correcciones.
 
-**No debe:** inventar expected; ampliar alcance; analizar todo el repo; commitear `storage-states`/secrets; restaurar BD inventando scripts; reimplementar login sin necesidad; ejecutar las 3 corridas de estabilidad en bucle; usar prefijo `TC` en IDs o nombres de archivo.
+**No debe:** inventar expected; ampliar alcance; analizar todo el repo; commitear `storage-states`/secrets; preguntar o comentar sobre seeds/post-seed/limpieza/restore; inferir valores funcionales desde el seed; inventar ni ejecutar mecanismos de restore no provistos; reimplementar login sin necesidad; ejecutar las 3 corridas de estabilidad en bucle; usar prefijo `TC` en IDs o nombres de archivo.
 
 ---
 
 ## 9. Política de datos
 
-Este flujo **no** restaura la base entre ejecuciones.
+Este flujo asume un **restore obligatorio de BD antes de cada ejecución**, incluidas las tres corridas consecutivas de QA. Es una precondición fija; el agente no debe preguntar ni comentar si se realizará limpieza, qué seed usar, ni nada sobre post-seed o restore.
+
+El restore ejecuta siempre `prisma:seed` y `prisma:seed:manual`, en ese orden.
+
+Si el caso omite un valor funcional necesario (nombre de proyecto, título de issue, texto de búsqueda, etc.), el agente debe preguntarlo **directamente**. No debe inferir ni limitar esos valores mirando el contenido del seed.
 
 La plantilla y el Automation Map deben declarar explícitamente:
 
-- qué existe de antemano (seed),
-- qué crea el test,
-- unicidad / anti-colisión,
-- cleanup o re-seed entre las 3 corridas de QA.
+- el estado inicial esperado después del restore,
+- qué crea o modifica el test,
+- restricciones de unicidad dentro de una ejecución.
 
-Si la estrategia es ambigua → **1 — Preparación del caso de prueba** / **2 — Aclaración funcional**, no improvisar.
+No se diseña cleanup por caso. Si la exploración de Etapa 4 modifica datos, debe documentarse y realizarse el restore provisto antes de Etapa 7. Si el restore no está disponible o no recupera las precondiciones declaradas → `BLOQUEO TÉCNICO`.
 
 ---
 
@@ -243,7 +259,8 @@ IDs = `CP-###`; carpetas de maps = módulo del catálogo (`auth`…`shell`).
 - [ ] ID `CP-###` (no `TC`)
 - [ ] Módulo = ID del catálogo (ruta del map correcta)
 - [ ] Objetivo funcional sin reinterpretar
-- [ ] Estrategia de datos y limpieza explícitas (sin restore)
+- [ ] Estado inicial y estrategia de datos explícitos
+- [ ] Restore obligatorio de BD previsto antes de cada ejecución
 - [ ] Locators estables por paso
 - [ ] Validación observable del resultado esperado
 - [ ] Auth vía `storageState` (salvo caso de login)

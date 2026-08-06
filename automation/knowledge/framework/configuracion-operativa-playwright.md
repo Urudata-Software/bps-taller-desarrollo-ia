@@ -5,11 +5,13 @@
 
 **Raíz del framework:** `automation/`  
 **Producto:** Issue Tracker (frontend Next + backend Express)  
-**Última revisión:** 2026-08-03
+**Última revisión:** 2026-08-05
 
 ---
 
 ## Prerrequisitos
+
+### Setup de máquina (una vez / tras cambiar versión de `@playwright/test`)
 
 ```bash
 cd automation
@@ -17,17 +19,28 @@ npm install
 npx playwright install chromium
 ```
 
+El Chromium de Playwright queda en la cache del usuario (`%LOCALAPPDATA%\ms-playwright` en Windows). **No** usar Chrome/Edge del sistema (`channel: 'chrome'` / similares).
+
+### Flujo diario (agente y QA)
+
+Asumir que Chromium de Playwright **ya está instalado**. Correr `npm install` solo si faltan `node_modules`. **No** ejecutar `npx playwright install chromium` de forma preventiva ni en cada corrida/etapa.
+
+Solo instalar Chromium si setup, smoke o un test falla por browser missing (p. ej. *Executable doesn't exist* o el mensaje que pide `playwright install`).
+
 **Apps bajo prueba (fuera de automation):** frontend y backend deben estar levantados.  
 `baseURL` actual: `http://localhost:3000` (hardcode en `playwright.config.ts`).
 
-Seeds de datos (backend, manual según el caso):
+**Estado base (fijo):** el restore ejecuta **ambos** seeds, siempre en este orden:
 
 ```bash
 cd backend
-npm run prisma:seed
-# o demo manual:
-npm run prisma:seed:manual
+npm run prisma:seed          # baseline limpio (borra todo y crea WST)
+npm run prisma:seed:manual   # demo QAPLAY/PERFLAB + usuario tester@bps.dev
 ```
+
+El orden no es opcional: `prisma:seed` borra todos los usuarios y proyectos, por lo que invertirlo elimina `tester@bps.dev` y rompe el project `setup`. No preguntar ni comentar qué seed usar: ambos forman parte del restore y se asumen siempre.
+
+**Política de ejecución:** QA/el ambiente debe realizar un **restore de BD antes de cada ejecución**. El mecanismo concreto de restore debe estar provisto por el entorno; el agente no debe inventarlo ni preguntar por él. Si falta un valor funcional (nombre de proyecto, título de issue, texto de búsqueda, etc.), preguntarlo directamente, sin inferirlo desde el seed. Si el restore no está disponible, corresponde `BLOQUEO TÉCNICO`.
 
 No versionar `storage-states/`, reports ni traces.
 
@@ -35,9 +48,9 @@ No versionar `storage-states/`, reports ni traces.
 
 ## Typecheck / lint
 
-**Estado actual:** no hay `tsconfig.json` ni scripts `typecheck`/`lint` en `automation/`.
+**Estado actual:** existe `automation/tsconfig.json` (TypeScript + `strict` para `playwright.config.ts`, `tests/**/*.ts` y `src/**/*.ts`). No hay scripts `typecheck`/`lint` en `package.json`.
 
-En Etapa 7 el agente **no inventa** typecheck: ejecuta solo el test. Si se agrega typecheck más adelante, documentarlo aquí y activarlo en el procedimiento.
+En Etapa 7 el agente **no inventa** typecheck: ejecuta solo el test. Si se agrega un script `typecheck` más adelante, documentarlo aquí y activarlo en el procedimiento.
 
 ---
 
@@ -120,7 +133,9 @@ Specs legacy en la raíz de `tests/` (`*-authenticated.spec.ts`, etc.) pueden co
 
 **Tres ejecuciones consecutivas (QA, manual — no el agente):**
 
-El agente en Etapa 7 ejecuta el comando **una sola vez**. QA corre el mismo comando tres veces para el **4 — Cierre del caso**. Entre cada corrida, garantizar estado inicial funcionalmente equivalente según la estrategia de datos del Automation Map (**sin restore automático de BD** → cleanup del test, datos únicos o re-seed manual).
+El agente en Etapa 7 ejecuta el comando **una sola vez**. QA corre el mismo comando tres veces para el **4 — Cierre del caso**. QA/el ambiente realiza el **restore obligatorio de BD antes de cada una de las tres corridas**.
+
+**Salida al cerrar Etapas 6–7:** el agente debe incluir en el mensaje al usuario (1) archivos tocados, (2) resultado de la corrida, (3) el comando anterior **con el path real del spec**, listo para copiar.
 
 ---
 
@@ -149,7 +164,7 @@ La exploración debe comenzar **desde la aplicación autenticada**, no desde log
 
 Objetivo de Etapa 4: **confirmar** lo planificado en Etapa 3 / *Brechas de evidencia*, no descubrir toda la UI a ciegas.
 
-**Flujo Issue Tracker:** **no** hay restauración automática de BD. Crear/guardar datos en exploración solo si el caso lo requiere; preferir datos únicos; documentar residuos; no inventar cleanup complejo en Etapa 4 si la plantilla no lo define.
+**Flujo Issue Tracker:** se asume **restore obligatorio de BD antes de cada ejecución** (`prisma:seed` → `prisma:seed:manual`). Crear/guardar datos en exploración solo si el caso lo requiere; documentar las modificaciones y exigir el restore antes de Etapa 7. No preguntar ni comentar sobre cleanup, seeds, post-seed o restore; no inferir nombres u opciones desde el seed.
 
 **Eficiencia sin perder calidad:** el coste alto es *snapshot completo + razonar entre cada acción*. La calidad depende de **locators estables + esperas + expected confirmados**.
 
@@ -196,7 +211,7 @@ Sin plan → no empezar CLI.
 3. Rótulos observados vs caso.
 4. Esperas necesarias.
 5. Diferencias vs pistas citadas.
-6. Brechas abiertas / residuos de datos creados.
+6. Brechas abiertas / datos modificados que requieren restore antes de Etapa 7.
 
 Si falta locator estable o expected no confirmado → no cerrar Etapa 4; ampliar solo ese punto.
 
@@ -265,7 +280,7 @@ Solo leer en Etapa 3 los paths **citados en la plantilla del caso** (o evidencia
 | `board` | `project-board-view.tsx`, `…/projects/[projectId]/board/page.tsx` |
 | `shell` | `app-shell.tsx`, `frontend/app/page.tsx`, `frontend/lib/api/client.ts` |
 
-También útiles: `backend/prisma/seed.js`, `backend/prisma/seed-manual-demo.js`, `frontend/.env.example`.
+También útiles: `backend/prisma/seed.js`, `backend/prisma/seed-manual-demo.js`, `frontend/.env.example`. El agente no usa esos seeds para inferir valores funcionales del caso ni pregunta por ellos.
 
 ---
 
@@ -281,9 +296,9 @@ También útiles: `backend/prisma/seed.js`, `backend/prisma/seed-manual-demo.js`
 
 | Hueco | Impacto en el flujo |
 |-------|----------------------|
-| Sin typecheck/lint | Etapa 7 omite typecheck |
+| Hay `tsconfig.json`, sin scripts typecheck/lint | Etapa 7 omite typecheck; el IDE tipa con el tsconfig |
 | Auth email fijo / un solo storageState | Casos multi-rol → bloqueo o ampliación explícita |
-| Sin restore BD | Estrategia de datos + cleanup obligatorios |
+| Restore de BD no disponible | `BLOQUEO TÉCNICO`; no ejecutar con estado incierto ni inventar scripts |
 | `baseURL` hardcode | Ambiente ≠ localhost:3000 → ajuste documentado / bloqueo |
 | Framework aún sin fixtures multi-rol | POM por caso/módulo; no inventar capas genéricas fuera del mapa |
 
@@ -293,6 +308,10 @@ También útiles: `backend/prisma/seed.js`, `backend/prisma/seed-manual-demo.js`
 
 | Fecha | Cambio |
 |-------|--------|
+| 2026-08-06 | Documentado `automation/tsconfig.json`; sigue sin scripts typecheck/lint |
+| 2026-08-05 | Preguntas del agente: solo valores funcionales; no preguntar/comentar seeds, post-seed, limpieza o restore |
+| 2026-08-05 | Estado base fijo: restore siempre ejecuta `prisma:seed` → `prisma:seed:manual`; deja de ser decisión por caso |
+| 2026-08-05 | Restore de BD obligatorio antes de cada ejecución; se elimina la decisión de cleanup por caso |
 | 2026-08-03 | Specs del flujo en `tests/<modulo>/`; POM obligatorio del recorrido (best practices) |
 | 2026-08-03 | Módulos alineados a `docs/catalogo-modulos-funcionales.md` |
 | 2026-08-03 | Creación inicial adaptada al brief Issue Tracker / `automation/` |

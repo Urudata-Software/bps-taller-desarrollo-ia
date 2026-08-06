@@ -22,7 +22,6 @@ Describir el comportamiento que debe comprobarse.
 - Datos que deben existir:
 - Ubicación inicial (ruta / pantalla):
 - Estado especial requerido:
-- Seed requerido (`prisma:seed` / `prisma:seed:manual` / ninguno):
 
 ## Datos de prueba
 - Nombre:
@@ -31,13 +30,11 @@ Describir el comportamiento que debe comprobarse.
 - Opciones:
 
 ## Estrategia de datos
+- Estado inicial esperado después del restore:
 - Datos que ya existen:
 - Datos que crea el test:
-- ¿Requieren ser únicos? (sí/no y por qué):
-- Cómo se evita colisión:
-- Cómo se recupera el estado inicial:
-- Entre las tres ejecuciones consecutivas:
-- Nota: este proyecto **no** restaura BD automáticamente entre corridas.
+- Restricciones de unicidad dentro de una ejecución:
+- Política fija: QA/el ambiente realiza un **restore obligatorio de BD antes de cada ejecución** (incluidas las tres consecutivas), ejecutando **siempre ambos seeds** en orden `prisma:seed` → `prisma:seed:manual`. No es una decisión por caso. El agente no pregunta ni comenta sobre seeds/restore; si falta un valor funcional (nombre de proyecto, título de issue, texto de búsqueda, etc.), lo pregunta directamente.
 
 ## Pasos manuales
 1.
@@ -46,13 +43,6 @@ Describir el comportamiento que debe comprobarse.
 
 ## Resultado esperado
 Describir el resultado observable que demuestra que el caso pasó.
-
-## Limpieza
-Indicar si:
-- El test elimina los datos creados.
-- QA recupera manualmente el estado (re-seed).
-- Se usan solo datos únicos y no hace falta cleanup.
-- No es necesaria limpieza.
 
 ## Pistas técnicas / UI (opcional pero recomendado)
 Incluir cuando el caso ya traiga trazabilidad de producto. Sirve para que el agente planifique la exploración (Etapa 4) sin recorrer la UI a ciegas.

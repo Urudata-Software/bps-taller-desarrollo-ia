@@ -57,6 +57,8 @@ ID: [CP-###]
 Módulo: [auth|projects|issues|labels|activity|comments|search|dashboard|board|shell]
 ```
 
+Al cerrar 6–7 el agente entrega: archivos tocados + resultado de la corrida + comando `npx playwright test …` listo para copiar (QA lo usa en las 3 corridas del cierre).
+
 ---
 
 ## 4. 3 — Revisión del plan de automatización — Rechazar
