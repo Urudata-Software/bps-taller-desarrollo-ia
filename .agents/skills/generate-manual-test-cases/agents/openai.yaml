@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manual Test Cases"
+  short_description: "Generate traceable manual QA cases"
+  default_prompt: "Use $generate-manual-test-cases to analyze this codebase and generate detailed, traceable manual test cases."

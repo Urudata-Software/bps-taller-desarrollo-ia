@@ -1,0 +1,4 @@
+interface:
+  display_name: "QA Bug Reports"
+  short_description: "Generate traceable QA bug reports"
+  default_prompt: "Use $generate-qa-bug-reports to analyze this defect description and draft a traceable QA bug report."
