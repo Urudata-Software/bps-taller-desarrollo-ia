@@ -26,8 +26,15 @@ automation/.playwright-cli/
 .playwright/*
 !.playwright/cli.config.json
 
-# Codex / local agent inventory
-.codex/
+# Codex / local agent inventory (keep shared skill links)
+.codex/*
+!.codex/skills/
+!.codex/skills/*
+
+# Skill junctions point at .agents/skills; do not re-add their contents
+/.cursor/skills/*/**
+/.claude/skills/*/**
+/.codex/skills/*/**
 
 # next.js
 /.next/

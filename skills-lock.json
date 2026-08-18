@@ -23,7 +23,7 @@
       "source": "grafana/skills",
       "sourceType": "github",
       "skillPath": "skills/grafana-k6/k6-perf-test-website/SKILL.md",
-      "computedHash": "73435a814ac9756e1932f6556af524147f749fb53fca96b7f086c51faa2d5034"
+      "computedHash": "ff1c6f39c42f428761e6a860126c5b6faee1d375c36244aa56ed1ea3c9ad7920"
     },
     "k6-test-maintenance": {
       "source": "grafana/skills",

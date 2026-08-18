@@ -1,4 +1,0 @@
-interface:
-  display_name: "Change Test Cases"
-  short_description: "Generate tests from branch changes"
-  default_prompt: "Use -change-test-cases to analyze this branch against its base and generate focused test and regression cases."
