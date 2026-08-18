@@ -5,16 +5,18 @@ PRÁCTICO 1 — MÓDULO ISSUES
 
 Somos una empresa que desarrolla y mantiene un Issue Tracker. Como equipo de automatización de QA, queremos partir de la documentación funcional del producto y llegar hasta un test automatizado que se ejecute de forma independiente, reduciendo el tiempo entre “está documentado” y “está cubierto por una prueba”.
 
-En este práctico trabajaremos con el módulo Issues: generaremos sus casos de prueba a partir de la documentación funcional y automatizaremos el caso “Crear issue”.
+En este práctico trabajaremos con el módulo Issues: generaremos sus casos de prueba a partir de la documentación funcional, automatizaremos el caso “Crear issue” y analizaremos la performance del flujo completo de gestión de un issue.
 
 ## OBJETIVO
 
 Generar los casos de prueba del módulo Issues a partir de
-`practico-1/modulos-funcionales.md` y automatizar el caso “Crear issue”.
+`practico-1/modulos-funcionales.md`, automatizar el caso “Crear issue”
+y analizar la performance del flujo de gestión de un issue.
 
 ## PRERREQUISITOS
 
 Tener levantado el sistema como se indica en el archivo INSTRUCCIONES.txt en la raíz del repositorio.
+Para la Parte C, tener k6 instalado (`k6 version`).
 
 ## PARTE A — GENERAR CASOS DE PRUEBA
 
@@ -28,6 +30,30 @@ Tener levantado el sistema como se indica en el archivo INSTRUCCIONES.txt en la 
 3. Revisar y aprobar el Automation Map.
 4. Implementar el test con Playwright.
 
+## PARTE C — PERFORMANCE DEL FLUJO COMPLETO DE GESTIÓN DE UN ISSUE
+
+Analizar la performance del flujo más exigente de la aplicación, desde dos perspectivas: backend (cuánto tardan las APIs bajo varios usuarios) y frontend (cuánto tarda el usuario en abrir el issue e interactuar con la pantalla).
+
+Flujo a medir:
+- Abrir el detalle de un issue.
+- Editar información del issue.
+- Cambiar sus etiquetas.
+- Agregar un comentario.
+
+Usar un issue de prueba: este flujo escribe datos (edición, etiquetas y comentarios).
+
+Backend:
+1. Usar la skill `k6`.
+2. Generar un load test HTTP de ese flujo contra la API en `http://localhost:3000`.
+3. Ejecutarlo con varios usuarios virtuales.
+4. Registrar cuánto tardan las APIs (p95) y la tasa de error.
+
+Frontend:
+1. Usar la skill `k6-perf-test-website`.
+2. Definir el workflow de gestión del issue en `http://localhost:3001`.
+3. Ejecutar el test de browser y un smoke híbrido (no es necesario soak ni breakpoint).
+4. Registrar cuánto tarda el usuario en abrir el issue e interactuar con la pantalla.
+
 ## CRITERIOS DE ACEPTACIÓN
 
 [ ] Plantilla del caso de prueba completa.
@@ -35,12 +61,15 @@ Tener levantado el sistema como se indica en el archivo INSTRUCCIONES.txt en la 
 [ ] Spec creado con el formato `CP-###-<slug>.spec.ts`.
 [ ] Uso de Page Objects.
 [ ] El resultado esperado coincide con el caso manual.
+[ ] Script k6 de API del flujo de gestión del issue, con thresholds de latencia y error.
+[ ] Test de browser (o smoke híbrido) del mismo flujo.
+[ ] Resultados de backend (p95, errores) y frontend (apertura / interacción) registrados.
 
 ================================================================================
  EJERCICIO EXTRA
 ==========================
 
-Ahora que ya generamos los casos de prueba y automatizamos uno de los flujos principales, debemos  explorar nuestro sistema para detectar errores y transformar los hallazgos en reportes claros y reproducibles.
+Ahora que ya generamos los casos de prueba, automatizamos uno de los flujos principales y analizamos la performance de la gestión de un issue, debemos explorar nuestro sistema para detectar errores y transformar los hallazgos en reportes claros y reproducibles.
 En este práctico deberán crear una skill que permita buscar bugs en la aplicación y ejecutarla para encontrar al menos uno. Luego, utilizarán la skill generate-qa-bug-reports para documentar el error encontrado mediante un reporte de bug completo.
 
 ## OBJETIVO
@@ -48,7 +77,7 @@ Crear y ejecutar una skill para detectar bugs y generar el reporte del error enc
 
 ## PARTE A — ENCONTRAR UN BUG
 
-1. Crear una skill orientada a la exploración y detección de bugs.
+1. Crear una skill orientada a la exploración y detección de bugs para ello utilizar playwright cli y browser use.
 2. Ejecutar la skill sobre el Issue Tracker.
 3. Identificar y reproducir al menos un error.
 
